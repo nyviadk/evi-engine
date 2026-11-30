@@ -79,6 +79,7 @@ const NOT_DATACENTER = new Set(["36183", "54113", "3561"]);
 export const DATACENTER_ASNS: readonly string[] = [
   ...new Set([...OWN_DATACENTER_ASNS, ...LISTED_DATACENTER_ASNS]),
 ].filter((a) => !NOT_DATACENTER.has(a));
+const DATACENTER = new Set(DATACENTER_ASNS);
 
 // Vores egne browser-tjek af live-domænet, før de sendte "evi-check-bot" i UA'en
 // (WebKit ligner en almindelig Safari). Tidsrum i UTC med 3 min margen, fundet i
@@ -172,14 +173,23 @@ export async function query_stats(
   const token = cf?.env?.EVI_STATS_QUERY_TOKEN;
   if (!account_id || !token) return empty_stats(days);
 
-  const dc = ` AND blob10 NOT IN (${DATACENTER_ASNS.map((a) => `'${a}'`).join(",")})`;
-  const dc_short = ` AND blob10 NOT IN (${OWN_DATACENTER_ASNS.map((a) => `'${a}'`).join(",")})`;
-  // Afviser Analytics Engine en forespørgsel (fx for lang med ~1000 ASN'er), vises
-  // tallene hellere med kun vores egen liste og uden filteret for egne tjek end tomme.
+  // Kun de datacenter-ASN'er, der faktisk har besøgt i perioden: hele listen
+  // (~1000 numre) fik Analytics Engine til at afvise forespørgslerne.
+  const seen = await run_sql(
+    account_id,
+    token,
+    `SELECT DISTINCT blob10 AS asn FROM ${DATASET} WHERE index1 = '${repo}' AND blob2 = 'prod' AND timestamp > now() - INTERVAL '${days}' DAY`,
+  );
+  const present = (seen ?? []).map((r) => String(r.asn ?? "")).filter((a) => DATACENTER.has(a));
+  const dc_list = seen === null ? [...OWN_DATACENTER_ASNS] : present;
+  const dc = dc_list.length ? ` AND blob10 NOT IN (${dc_list.map((a) => `'${a}'`).join(",")})` : "";
+  // Afviser Analytics Engine filteret for egne tjek (parenteser er ikke
+  // dokumenteret), vises tallene hellere med dem end tomme. Datacenter-filteret
+  // bliver altid stående.
   const q = async (sql: string): Promise<Record<string, unknown>[]> =>
     (await run_sql(account_id, token, sql)) ??
-    (sql.includes(dc) || sql.includes(own_checks_sql)
-      ? ((await run_sql(account_id, token, sql.replaceAll(dc, dc_short).replaceAll(own_checks_sql, ""))) ?? [])
+    (sql.includes(own_checks_sql)
+      ? ((await run_sql(account_id, token, sql.replaceAll(own_checks_sql, ""))) ?? [])
       : []);
 
   // Auto-ekskludér operatørens egne besøg: besøgs-hashen er repo-scoped, så en
