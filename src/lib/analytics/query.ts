@@ -70,6 +70,7 @@ const OWN_DATACENTER_ASNS = [
   "137280", // Kingsoft Cloud
   "203020", // Proxy-netværk (vises som NTT America / truview)
   "46261", // Element IP / QuickPacket (hosting)
+  "53428", // Nebius (AI-cloud)
 ];
 
 // Står på X4BNet-listen, men bærer rigtige mennesker: Apples iCloud Private

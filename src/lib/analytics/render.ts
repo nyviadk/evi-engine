@@ -98,7 +98,7 @@ function datacenter_note(data: StatsData): string {
     return `Datacenter-filter: kun vores egen liste (opslaget af netværk fejlede${d.error ? `: ${d.error}` : ""}).`;
   }
   return d.excluded.length
-    ? `Datacenter-filter: ${d.excluded.length} netværk sorteret fra (AS${d.excluded.join(", AS")}).`
+    ? `Datacenter-filter: ${d.excluded.length} netværk sorteret fra.`
     : "Datacenter-filter: ingen datacentre i perioden.";
 }
 
