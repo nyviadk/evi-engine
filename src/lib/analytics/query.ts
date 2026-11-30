@@ -178,7 +178,8 @@ export async function query_stats(
   const seen = await run_sql(
     account_id,
     token,
-    `SELECT DISTINCT blob10 AS asn FROM ${DATASET} WHERE index1 = '${repo}' AND blob2 = 'prod' AND timestamp > now() - INTERVAL '${days}' DAY`,
+    // Samme form som staging-opslaget nedenfor, der beviseligt virker.
+    `SELECT DISTINCT blob10 AS asn FROM ${DATASET} WHERE index1 = '${repo}' AND blob2 = 'prod' AND blob10 != '' AND timestamp > now() - INTERVAL '${days}' DAY LIMIT 1000`,
   );
   const present = (seen ?? []).map((r) => String(r.asn ?? "")).filter((a) => DATACENTER.has(a));
   const dc_list = seen === null ? [...OWN_DATACENTER_ASNS] : present;
@@ -292,6 +293,7 @@ export async function query_stats(
     bot_visitors: bot_hashes.length,
     archive: false,
     storage: await storage_status(cf?.env?.EVI_STATS_ARCHIVE, repo),
+    datacenter: { excluded: seen === null ? [] : present, source: seen === null ? "own" : "list" },
   };
 }
 
@@ -416,5 +418,6 @@ export async function stats_from_archive(
     bot_visitors: Number(counts[0]?.bot ?? 0),
     archive: true,
     storage: await storage_status(db, repo, now),
+    datacenter: null,
   };
 }

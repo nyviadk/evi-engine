@@ -90,7 +90,17 @@ function flow_section(data: StatsData): string {
 const HOSTING =
   /server|hosting|cloud|data ?(center|services|camp)|vps|infrastructure|m247|logicweb|netlabs|palo alto|digitalocean|amazon|google|microsoft|ovh|hetzner|linode|akamai|vultr|alibaba|oracle/i;
 
-function network_list(title: string, rows: StatsData["networks"], empty: string): string {
+// Viser, om datacenter-filteret kørte med den fulde liste, så en stille fejl ses.
+function datacenter_note(data: StatsData): string {
+  const d = data.datacenter;
+  if (!d) return "";
+  if (d.source === "own") return "Datacenter-filter: kun vores egen liste (opslaget af netværk fejlede).";
+  return d.excluded.length
+    ? `Datacenter-filter: ${d.excluded.length} netværk sorteret fra (AS${d.excluded.join(", AS")}).`
+    : "Datacenter-filter: ingen datacentre i perioden.";
+}
+
+function network_list(title: string, rows: StatsData["networks"], empty: string, note = ""): string {
   const items = rows.length
     ? rows
         .map(
@@ -99,7 +109,8 @@ function network_list(title: string, rows: StatsData["networks"], empty: string)
         )
         .join("")
     : `<li class="empty">${esc(empty)}</li>`;
-  return `<section class="card"><h2>${esc(title)}</h2><ul>${items}</ul></section>`;
+  const p = note ? `<p class="note">${esc(note)}</p>` : "";
+  return `<section class="card"><h2>${esc(title)}</h2>${p}<ul>${items}</ul></section>`;
 }
 
 const TIME = new Intl.DateTimeFormat("da-DK", {
@@ -198,7 +209,7 @@ export function render_dashboard(repo: string, data: StatsData): string {
         ${list("Lande", data.countries.map((r) => ({ ...r, name: country_name(r.name) })), "Ingen data endnu.")}
         ${list("Sprog", data.languages, "Ingen data endnu.")}
         ${network_list("Internetudbydere — sandsynligvis mennesker", data.networks.filter((n) => !HOSTING.test(n.name)), "Ingen data endnu.")}
-        ${network_list("Servere og hosting — sandsynligvis robotter", data.networks.filter((n) => HOSTING.test(n.name)), "Ingen fundet.")}
+        ${network_list("Servere og hosting — sandsynligvis robotter", data.networks.filter((n) => HOSTING.test(n.name)), "Ingen fundet.", datacenter_note(data))}
         ${journeys_section(data)}
         ${storage_section(data)}
       </div>`

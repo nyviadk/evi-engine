@@ -50,6 +50,8 @@ export type StatsData = {
   /** Tallene kommer fra det permanente arkiv (til og med i går), ikke Analytics Engine. */
   archive: boolean;
   storage: Storage | null;
+  /** Datacenter-netværk sorteret fra; "own" = kun vores egen liste (opslaget fejlede). */
+  datacenter: { excluded: string[]; source: "list" | "own" } | null;
 };
 
 /** Tilladte tidsintervaller (dage); 0 = alt. Andet input klampes til 30. */
@@ -89,6 +91,7 @@ export function empty_stats(days: number): StatsData {
     bot_visitors: 0,
     archive: false,
     storage: null,
+    datacenter: null,
   };
 }
 
