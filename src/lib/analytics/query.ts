@@ -61,6 +61,13 @@ export const DATACENTER_ASNS = [
   "150436", // BytePlus (ByteDance cloud, deres crawler)
   "200373", // 3xK Tech (hosting + VPN)
   "35830", // Fine Group Servers Solutions
+  "50300", // CustodianDC (datacenter, UK)
+  "4229", // Zerodesktop (cloud-desktops)
+  "132203", // Aceville (Tencent Cloud)
+  "136907", // Huawei Cloud
+  "137280", // Kingsoft Cloud
+  "203020", // Proxy-netværk (vises som NTT America / truview)
+  "46261", // Element IP / QuickPacket (hosting)
 ];
 
 // Vores egne browser-tjek af live-domænet, før de sendte "evi-check-bot" i UA'en
