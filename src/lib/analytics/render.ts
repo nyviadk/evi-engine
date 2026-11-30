@@ -94,7 +94,9 @@ const HOSTING =
 function datacenter_note(data: StatsData): string {
   const d = data.datacenter;
   if (!d) return "";
-  if (d.source === "own") return "Datacenter-filter: kun vores egen liste (opslaget af netværk fejlede).";
+  if (d.source === "own") {
+    return `Datacenter-filter: kun vores egen liste (opslaget af netværk fejlede${d.error ? `: ${d.error}` : ""}).`;
+  }
   return d.excluded.length
     ? `Datacenter-filter: ${d.excluded.length} netværk sorteret fra (AS${d.excluded.join(", AS")}).`
     : "Datacenter-filter: ingen datacentre i perioden.";

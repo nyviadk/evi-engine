@@ -109,6 +109,15 @@ export async function run_sql(
   token: string,
   sql: string,
 ): Promise<Record<string, unknown>[] | null> {
+  return (await run_sql_result(account_id, token, sql)).rows;
+}
+
+/** Som run_sql, men med Cloudflares fejltekst, så en afvist forespørgsel kan vises. */
+export async function run_sql_result(
+  account_id: string,
+  token: string,
+  sql: string,
+): Promise<{ rows: Record<string, unknown>[] | null; error: string }> {
   try {
     const res = await fetch(
       `https://api.cloudflare.com/client/v4/accounts/${account_id}/analytics_engine/sql`,
@@ -118,11 +127,11 @@ export async function run_sql(
         body: `${sql} FORMAT JSON`,
       },
     );
-    if (!res.ok) return null;
+    if (!res.ok) return { rows: null, error: `HTTP ${res.status}: ${(await res.text()).slice(0, 300)}` };
     const json = (await res.json()) as { data?: Record<string, unknown>[] };
-    return json.data ?? [];
-  } catch {
-    return null;
+    return { rows: json.data ?? [], error: "" };
+  } catch (error) {
+    return { rows: null, error: error instanceof Error ? error.message : String(error) };
   }
 }
 
@@ -175,12 +184,13 @@ export async function query_stats(
 
   // Kun de datacenter-ASN'er, der faktisk har besøgt i perioden: hele listen
   // (~1000 numre) fik Analytics Engine til at afvise forespørgslerne.
-  const seen = await run_sql(
+  // Samme form som netværks-forespørgslen nedenfor, der beviseligt virker.
+  const lookup = await run_sql_result(
     account_id,
     token,
-    // Samme form som staging-opslaget nedenfor, der beviseligt virker.
-    `SELECT DISTINCT blob10 AS asn FROM ${DATASET} WHERE index1 = '${repo}' AND blob2 = 'prod' AND blob10 != '' AND timestamp > now() - INTERVAL '${days}' DAY LIMIT 1000`,
+    `SELECT blob10 AS asn, SUM(_sample_interval) AS c FROM ${DATASET} WHERE index1 = '${repo}' AND blob2 = 'prod' AND blob10 != '' AND timestamp > now() - INTERVAL '${days}' DAY GROUP BY blob10 ORDER BY c DESC LIMIT 1000`,
   );
+  const seen = lookup.rows;
   const present = (seen ?? []).map((r) => String(r.asn ?? "")).filter((a) => DATACENTER.has(a));
   const dc_list = seen === null ? [...OWN_DATACENTER_ASNS] : present;
   const dc = dc_list.length ? ` AND blob10 NOT IN (${dc_list.map((a) => `'${a}'`).join(",")})` : "";
@@ -293,7 +303,7 @@ export async function query_stats(
     bot_visitors: bot_hashes.length,
     archive: false,
     storage: await storage_status(cf?.env?.EVI_STATS_ARCHIVE, repo),
-    datacenter: { excluded: seen === null ? [] : present, source: seen === null ? "own" : "list" },
+    datacenter: { excluded: seen === null ? [] : present, source: seen === null ? "own" : "list", error: lookup.error },
   };
 }
 

@@ -51,7 +51,7 @@ export type StatsData = {
   archive: boolean;
   storage: Storage | null;
   /** Datacenter-netværk sorteret fra; "own" = kun vores egen liste (opslaget fejlede). */
-  datacenter: { excluded: string[]; source: "list" | "own" } | null;
+  datacenter: { excluded: string[]; source: "list" | "own"; error?: string } | null;
 };
 
 /** Tilladte tidsintervaller (dage); 0 = alt. Andet input klampes til 30. */
