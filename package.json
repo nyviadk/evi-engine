@@ -23,6 +23,7 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && cross-env OPEN_NEXT_DEPLOY=true wrangler deploy",
     "deploy:clean": "npx rimraf .next .open-next && opennextjs-cloudflare build && cross-env OPEN_NEXT_DEPLOY=true wrangler deploy",
+    "evi:update-asns": "node scripts/update-datacenter-asns.mjs",
     "deploy:all": "npm run deploy:clean && npm run evi:sync-slices -- --all",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",

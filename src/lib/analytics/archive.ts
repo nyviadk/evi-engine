@@ -24,7 +24,7 @@ const ROWS_PER_INSERT = 6;
 
 const ANONYMIZE_AFTER_DAYS = 365;
 // Hæv, når filtrene i classify_day ændres: døgn med besøgskode mærkes så om.
-export const CLASSIFY_VERSION = 4;
+export const CLASSIFY_VERSION = 5;
 
 export const SCHEMA = [
   // excluded: hvorfor besøget blev sorteret fra ("dev", "burst", "unclicked"),
@@ -57,6 +57,8 @@ export type DayRow = {
   asn: string;
 };
 
+const DATACENTER = new Set(DATACENTER_ASNS);
+
 const is_own_check = (asn: string, ts: string): boolean =>
   asn === OWN_CHECKS_ASN && OWN_CHECKS.some(([from, to]) => ts >= from && ts <= to);
 
@@ -80,7 +82,7 @@ export function classify_day(rows: DayRow[]): {
     const burst = find_burst_bots(prod.map((r) => ({ visitor: r.visitor, timestamp: r.ts, source: r.referrer_host, asn: r.asn })));
     const unclicked = find_unclicked_visitors(prod.map((r) => ({ visitor: r.visitor, source: r.referrer_host, from_path: r.from_path })));
     const machine = new Set(
-      prod.filter((r) => DATACENTER_ASNS.includes(r.asn) || is_own_check(r.asn, r.ts)).map((r) => r.visitor),
+      prod.filter((r) => DATACENTER.has(r.asn) || is_own_check(r.asn, r.ts)).map((r) => r.visitor),
     );
     const all = new Set(prod.map((r) => r.visitor));
     for (const v of all) {

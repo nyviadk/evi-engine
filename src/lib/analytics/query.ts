@@ -13,6 +13,7 @@ import {
   type StatsData,
   type Storage,
 } from "./types";
+import { LISTED_DATACENTER_ASNS } from "./datacenter-asns";
 
 // Læses via SQL-API'et (HTTP), ikke en binding — sat via `wrangler secret put`.
 declare global {
@@ -34,8 +35,9 @@ export const STATS_START = "2026-11-18 17:15:00";
 // Datacenter/cloud-ASN'er hvor næsten al trafik er bots/crawlere. Ekskluderet
 // fra prod-tal. ASN gemmes som blob10, så listen kan justeres uden re-indsamling.
 // Bemærk: fanger også ægte brugere bag cloud-VPN/-proxy på disse ASN'er;
-// forbruger-VPN som Proton (egen ASN) er IKKE med.
-export const DATACENTER_ASNS = [
+// forbruger-VPN som Proton (egen ASN) er IKKE med. Vores egne fund; X4BNet's
+// vedligeholdte liste (datacenter-asns.ts) lægges til nedenfor.
+const OWN_DATACENTER_ASNS = [
   "16509", "14618", // Amazon AWS
   "8075", // Microsoft Azure
   "15169", "396982", // Google (Googlebot + Cloud)
@@ -69,6 +71,14 @@ export const DATACENTER_ASNS = [
   "203020", // Proxy-netværk (vises som NTT America / truview)
   "46261", // Element IP / QuickPacket (hosting)
 ];
+
+// Står på X4BNet-listen, men bærer rigtige mennesker: Apples iCloud Private
+// Relay går ud via Akamai (36183) og Fastly (54113); 3561 vises som Sky UK.
+const NOT_DATACENTER = new Set(["36183", "54113", "3561"]);
+
+export const DATACENTER_ASNS: readonly string[] = [
+  ...new Set([...OWN_DATACENTER_ASNS, ...LISTED_DATACENTER_ASNS]),
+].filter((a) => !NOT_DATACENTER.has(a));
 
 // Vores egne browser-tjek af live-domænet, før de sendte "evi-check-bot" i UA'en
 // (WebKit ligner en almindelig Safari). Tidsrum i UTC med 3 min margen, fundet i
@@ -162,12 +172,14 @@ export async function query_stats(
   const token = cf?.env?.EVI_STATS_QUERY_TOKEN;
   if (!account_id || !token) return empty_stats(days);
 
-  // Gruppering med parenteser står ikke i Analytics Engines SQL-dokumentation.
-  // Afviser den filteret for egne tjek, vises tallene hellere med dem end tomme.
+  const dc = ` AND blob10 NOT IN (${DATACENTER_ASNS.map((a) => `'${a}'`).join(",")})`;
+  const dc_short = ` AND blob10 NOT IN (${OWN_DATACENTER_ASNS.map((a) => `'${a}'`).join(",")})`;
+  // Afviser Analytics Engine en forespørgsel (fx for lang med ~1000 ASN'er), vises
+  // tallene hellere med kun vores egen liste og uden filteret for egne tjek end tomme.
   const q = async (sql: string): Promise<Record<string, unknown>[]> =>
     (await run_sql(account_id, token, sql)) ??
-    (sql.includes(own_checks_sql)
-      ? ((await run_sql(account_id, token, sql.replaceAll(own_checks_sql, ""))) ?? [])
+    (sql.includes(dc) || sql.includes(own_checks_sql)
+      ? ((await run_sql(account_id, token, sql.replaceAll(dc, dc_short).replaceAll(own_checks_sql, ""))) ?? [])
       : []);
 
   // Auto-ekskludér operatørens egne besøg: besøgs-hashen er repo-scoped, så en
@@ -175,7 +187,6 @@ export async function query_stats(
   // perioden er ikke en rigtig kunde (kunder kender ikke dev-URL'en) → fjern den
   // fra prod-tallene. Hashen roterer dagligt, så det gælder pr. dag. Besøgende i
   // robot-bølger (find_burst_bots) fjernes på samme måde.
-  const dc = ` AND blob10 NOT IN (${DATACENTER_ASNS.map((a) => `'${a}'`).join(",")})`;
   const prod = `index1 = '${repo}' AND blob2 = 'prod' AND timestamp > now() - INTERVAL '${days}' DAY AND timestamp >= toDateTime('${STATS_START}')${dc}${own_checks_sql}`;
 
   const [staging, recent] = await Promise.all([

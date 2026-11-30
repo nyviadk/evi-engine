@@ -151,7 +151,7 @@ test("arkivets SQL: skema, indsættelse i blokke og anonymisering i SQLite", asy
     { ...sql.prepare("SELECT visitors, visitors_human, visitors_bot FROM daily_visitors WHERE day = '2026-11-20' AND repo = 'myplanio'").get() },
     { visitors: 6, visitors_human: 4, visitors_bot: 1 },
   );
-  assert.equal(sql.prepare("SELECT version FROM classified_days WHERE day = '2026-11-20'").get()?.version, 4);
+  assert.equal(sql.prepare("SELECT version FROM classified_days WHERE day = '2026-11-20'").get()?.version, 5);
 
   await anonymize_day(db, "2026-11-20");
   assert.equal(sql.prepare("SELECT count(*) AS n FROM pageviews WHERE visitor != ''").get()?.n, 0);
@@ -222,4 +222,11 @@ test("datalagring: døgn med kode, anonymiserede døgn og næste anonymisering",
   assert.ok(s?.last_run);
   // Ingen arkiv-binding: kortet vises ikke.
   assert.equal(await storage_status(undefined, "myplanio"), null);
+});
+
+test("datacenter-listen: X4BNet + egne fund, men aldrig iCloud Private Relay", async () => {
+  const { DATACENTER_ASNS } = await import("./query");
+  for (const asn of ["24940", "16509", "150436", "50300"]) assert.ok(DATACENTER_ASNS.includes(asn), asn);
+  // Akamai og Fastly bærer iCloud Private Relay; Cloudflare bærer WARP-brugere.
+  for (const asn of ["36183", "54113", "3561", "13335", "3292"]) assert.ok(!DATACENTER_ASNS.includes(asn), asn);
 });
