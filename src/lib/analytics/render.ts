@@ -176,7 +176,7 @@ function storage_section(data: StatsData): string {
     ],
     ["3. Anonymiseret arkiv (besøgskoden slettet)", s.anonymized_days ? days_text(s.anonymized_days) : "ingen døgn endnu"],
     ["Gemt i arkivet", `${fmt(s.archive_views)} sidevisninger · ${day_text(s.archive_first)} – ${day_text(s.archive_last)}`],
-    ["Arkivet kørte sidst", s.last_run ? TIME.format(new Date(s.last_run)) : "—"],
+    ["Seneste døgn arkiveret", s.last_run ? TIME.format(new Date(s.last_run)) : "—"],
   ];
   const items = rows.map(([k, v]) => `<li><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></li>`).join("");
   return `<section class="card full storage"><h2>Datalagring</h2><p class="note">Arkivet henter hvert hele døgn fra den live statistik og gemmer det permanent. Sidevisningerne i arkivet er tal før robotfiltre.</p><ul>${items}</ul></section>`;
