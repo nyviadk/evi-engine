@@ -73,7 +73,7 @@ export function EviPhoneCallout({
     >
       <EviPhoneMockup
         field={screen}
-        className="col-start-1 row-start-1 ms-[calc((100%-min(22rem,86cqw))*0.25)] me-0 blur-[1.5px]"
+        className="col-start-1 row-start-1 ms-[calc((100%-min(22rem,86cqw))*0.25)] me-0 blur-[1.5px] brightness-88"
       />
       <EviImage
         field={detail}
@@ -88,7 +88,7 @@ export function EviPhoneCallout({
         // Som telefonens skærmbillede: skærpning gør den skrumpede UI-tekst
         // målbart skarpere (Laplace-varians 879 → 1168), tabsfrit format.
         imgixParams={{ auto: ["format"], lossless: true, sharp: 20 }}
-        className="shadow-evi-lg col-start-1 row-start-1 ms-[min(22%,100%-var(--card-w))] mt-[calc(var(--evi-phone-w)*0.33)] w-(--card-w) rounded-[calc(var(--evi-phone-w)/10)]"
+        className="shadow-evi-xl col-start-1 row-start-1 ms-[min(22%,100%-var(--card-w))] mt-[calc(var(--evi-phone-w)*0.33)] w-(--card-w) rounded-[calc(var(--evi-phone-w)/10)] border border-current/10"
       />
     </div>
   );

@@ -235,6 +235,13 @@
       0 10px 24px -6px color-mix(in oklch, currentColor 15%, transparent),
       0 4px 8px -4px color-mix(in oklch, currentColor 9%, transparent);
   }
+  /* Til noget, der svæver tydeligt over en anden flade (fx EviPhoneCallouts
+     kort foran telefonen), hvor lg ikke skiller dem ad. */
+  .shadow-evi-xl {
+    box-shadow:
+      0 28px 56px -14px color-mix(in oklch, currentColor 38%, transparent),
+      0 2px 6px color-mix(in oklch, currentColor 12%, transparent);
+  }
 
   /* EviVideo's tidslinje: et rigtigt range-input (tastatur, træk og skærmlæser
      gratis), stylet ens i alle browsere. Fyldet kommer fra --seek-progress, som
