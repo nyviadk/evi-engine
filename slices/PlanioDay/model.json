@@ -631,6 +631,85 @@
         }
       },
       "version": ""
+    },
+    {
+      "description": "Skærmbilleder",
+      "docURL": "",
+      "id": "screens",
+      "imageUrl": "https://images.prismic.io/evi-engine/shared-slices/planio_day/screens/8a5ae909abd86b1191dbe4b8c66537155c2303a1.png?auto=compress%2Cformat",
+      "name": "Skærmbilleder",
+      "primary": {
+        "heading": {
+          "config": {
+            "label": "Overskrift",
+            "placeholder": "Sæt det vigtigste med fed, fx anden halvdel",
+            "single": "heading2,strong,em"
+          },
+          "type": "StructuredText"
+        },
+        "body": {
+          "config": {
+            "label": "Beskrivelse",
+            "placeholder": "Kort tekst under overskriften",
+            "single": "paragraph,strong,em,hyperlink"
+          },
+          "type": "StructuredText"
+        },
+        "steps": {
+          "config": {
+            "fields": {
+              "time": {
+                "config": {
+                  "label": "Tidspunkt",
+                  "placeholder": "Fx 07.15"
+                },
+                "type": "Text"
+              },
+              "title": {
+                "config": {
+                  "label": "Overskrift",
+                  "placeholder": "Fx Dagens energi",
+                  "single": "heading3,strong,em"
+                },
+                "type": "StructuredText"
+              },
+              "body": {
+                "config": {
+                  "label": "Tekst",
+                  "placeholder": "Hvad sker der på dette tidspunkt",
+                  "single": "paragraph,strong,em,hyperlink"
+                },
+                "type": "StructuredText"
+              },
+              "screen": {
+                "config": {
+                  "constraint": {
+                    "height": 2868,
+                    "width": 1320
+                  },
+                  "label": "Skærmbillede",
+                  "thumbnails": []
+                },
+                "type": "Image"
+              },
+              "screen_extra": {
+                "config": {
+                  "constraint": {
+                    "height": 2868,
+                    "width": 1320
+                  },
+                  "label": "Ekstra skærmbillede",
+                  "thumbnails": []
+                },
+                "type": "Image"
+              }
+            },
+            "label": "Tidspunkter"
+          },
+          "type": "Group"
+        }
+      },
+      "version": ""
     }
   ]
 }

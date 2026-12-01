@@ -64,7 +64,7 @@ export type PlanioDayLayoutProps = {
   context: EviPageSliceContext;
 };
 
-type MomentProps = {
+export type MomentProps = {
   time: KeyTextField;
   title: RichTextField;
   body: RichTextField;
@@ -73,7 +73,7 @@ type MomentProps = {
   card: React.ReactNode;
 };
 
-function MomentText({
+export function MomentText({
   time,
   title,
   body,

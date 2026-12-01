@@ -4549,6 +4549,61 @@ export interface PlanioDaySliceDefaultPrimaryRemindItemsItem {
 }
 
 /**
+ * Item in *PlanioDay → Skærmbilleder → Primary → Tidspunkter*
+ */
+export interface PlanioDaySliceScreensPrimaryStepsItem {
+	/**
+	 * Tidspunkt field in *PlanioDay → Skærmbilleder → Primary → Tidspunkter*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: Fx 07.15
+	 * - **API ID Path**: planio_day.screens.primary.steps[].time
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	time: prismic.KeyTextField;
+	
+	/**
+	 * Overskrift field in *PlanioDay → Skærmbilleder → Primary → Tidspunkter*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Fx Dagens energi
+	 * - **API ID Path**: planio_day.screens.primary.steps[].title
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	title: prismic.RichTextField;
+	
+	/**
+	 * Tekst field in *PlanioDay → Skærmbilleder → Primary → Tidspunkter*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Hvad sker der på dette tidspunkt
+	 * - **API ID Path**: planio_day.screens.primary.steps[].body
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	body: prismic.RichTextField;
+	
+	/**
+	 * Skærmbillede field in *PlanioDay → Skærmbilleder → Primary → Tidspunkter*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: planio_day.screens.primary.steps[].screen
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	screen: prismic.ImageField<never>;
+	
+	/**
+	 * Ekstra skærmbillede field in *PlanioDay → Skærmbilleder → Primary → Tidspunkter*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: planio_day.screens.primary.steps[].screen_extra
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	screen_extra: prismic.ImageField<never>;
+}
+
+/**
  * Primary content in *PlanioDay → Default → Primary*
  */
 export interface PlanioDaySliceDefaultPrimary {
@@ -5163,9 +5218,53 @@ export interface PlanioDaySliceDefaultPrimary {
 export type PlanioDaySliceDefault = prismic.SharedSliceVariation<"default", Simplify<PlanioDaySliceDefaultPrimary>, never>;
 
 /**
+ * Primary content in *PlanioDay → Skærmbilleder → Primary*
+ */
+export interface PlanioDaySliceScreensPrimary {
+	/**
+	 * Overskrift field in *PlanioDay → Skærmbilleder → Primary*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Sæt det vigtigste med fed, fx anden halvdel
+	 * - **API ID Path**: planio_day.screens.primary.heading
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	heading: prismic.RichTextField;
+	
+	/**
+	 * Beskrivelse field in *PlanioDay → Skærmbilleder → Primary*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Kort tekst under overskriften
+	 * - **API ID Path**: planio_day.screens.primary.body
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	body: prismic.RichTextField;
+	
+	/**
+	 * Tidspunkter field in *PlanioDay → Skærmbilleder → Primary*
+	 *
+	 * - **Field Type**: Group
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: planio_day.screens.primary.steps[]
+	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
+	 */
+	steps: prismic.GroupField<Simplify<PlanioDaySliceScreensPrimaryStepsItem>>;
+}
+
+/**
+ * Skærmbilleder variation for PlanioDay Slice
+ *
+ * - **API ID**: `screens`
+ * - **Description**: Skærmbilleder
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type PlanioDaySliceScreens = prismic.SharedSliceVariation<"screens", Simplify<PlanioDaySliceScreensPrimary>, never>;
+
+/**
  * Slice variation for *PlanioDay*
  */
-type PlanioDaySliceVariation = PlanioDaySliceDefault
+type PlanioDaySliceVariation = PlanioDaySliceDefault | PlanioDaySliceScreens
 
 /**
  * PlanioDay Shared Slice
@@ -7078,8 +7177,11 @@ declare module "@prismicio/client" {
 			PlanioDaySliceDefaultPrimaryReflectGivesItem,
 			PlanioDaySliceDefaultPrimaryRemindItemsItem,
 			PlanioDaySliceDefaultPrimary,
+			PlanioDaySliceScreensPrimaryStepsItem,
+			PlanioDaySliceScreensPrimary,
 			PlanioDaySliceVariation,
 			PlanioDaySliceDefault,
+			PlanioDaySliceScreens,
 			PlanioHeaderSlice,
 			PlanioHeaderSliceDefaultPrimaryNavGroupsItem,
 			PlanioHeaderSliceDefaultPrimary,

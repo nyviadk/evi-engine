@@ -2,7 +2,7 @@
 // Se R4.7 i regelbogen (memory: project_rulebook.md). planio_-slices må bruge
 // My Planio-indhold (fra forside-designet) i stedet for PERSONA.
 
-import type { Content, RichTextField } from "@prismicio/client";
+import type { Content, ImageField, RichTextField } from "@prismicio/client";
 import type { EviPageSliceContext } from "@/src/lib/prismic/slices";
 import { h3, line } from "@/src/lib/preview/mockFields";
 
@@ -56,6 +56,21 @@ const reminder = (
 });
 
 const FUTURE = line("Fremtidig funktion");
+
+// Pladsholdere i appens skærmformat (Unsplash, gratis + commercial, som i
+// PhoneMockup-mocket); de rigtige skærmbilleder ligger kun i Prismic.
+function screen(unsplash_id: string, alt: string): ImageField {
+  return {
+    id: `mock-${unsplash_id}`,
+    url: `https://images.unsplash.com/photo-${unsplash_id}?fit=crop&w=1320&h=2868`,
+    alt,
+    copyright: null,
+    dimensions: { width: 1320, height: 2868 },
+    edit: { x: 0, y: 0, zoom: 1, background: "transparent" },
+  } as unknown as ImageField;
+}
+
+const NO_SCREEN: ImageField = {};
 
 export const mock: Record<string, Content.PlanioDaySlice> = {
   default: {
@@ -178,6 +193,49 @@ export const mock: Record<string, Content.PlanioDaySlice> = {
         reminder("Skift tandbørstehoved", "Hver 2. måned, den 14. · 21.00"),
       ],
       remind_now_label: line("nu"),
+    },
+  },
+  screens: {
+    id: "mock-planio_day-screens",
+    slice_type: "planio_day",
+    slice_label: null,
+    variation: "screens",
+    version: "scaffold",
+    items: [],
+    primary: {
+      heading: with_bold(
+        "heading2",
+        "En kalender viser, hvornår du har tid. Ikke om du har overskud.",
+        "Ikke om du har overskud.",
+      ),
+      body: line("Sådan kan en dag se ud med My Planio."),
+      steps: [
+        {
+          time: "07.15",
+          title: h3("Dagens energi"),
+          body: line(
+            "Sæt den selv, eller få hjælp af PlanioCheck: tre korte spørgsmål om kroppen, sanserne og hovedet.",
+          ),
+          screen: screen("1529892485617-25f63cd7b1e9", "Dagens energi sættes med en skyder."),
+          screen_extra: screen("1495474472287-4d71bcdd2085", "PlanioCheck stiller tre spørgsmål."),
+        },
+        {
+          time: "07.30",
+          title: h3("Planlæg dagen"),
+          body: line("Noget tager energi, andet giver. Du kan altid se, hvor meget du har tilbage."),
+          screen: screen("1559056199-641a0ac8b55e", "Dagens begivenheder med skeer."),
+          screen_extra: NO_SCREEN,
+        },
+        {
+          time: "11.40",
+          title: h3("Hvordan gik det?"),
+          body: line(
+            "Når du krydser af, kan du sætte ord på, hvad der tog på kræfterne, og hvad der gjorde godt.",
+          ),
+          screen: screen("1495474472287-4d71bcdd2085", "Hvordan havde du det bagefter?"),
+          screen_extra: NO_SCREEN,
+        },
+      ],
     },
   },
 };
