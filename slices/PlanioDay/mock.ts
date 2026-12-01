@@ -246,7 +246,7 @@ export const mock: Record<string, Content.PlanioDaySlice> = {
             "IObmxM_gBXgeZawg_my-planio-planlaeg-dagen-2x-da.png",
             "My Planio: Begivenheder, der tager og giver skeer.",
             492,
-            612,
+            600,
           ),
         },
         {
@@ -279,8 +279,8 @@ export const mock: Record<string, Content.PlanioDaySlice> = {
           screen_detail: detail(
             "nKZEm3PBgohK8Jcz_my-planio-faste-paamindelser-2x-da.png",
             "My Planio: Faste påmindelser, der gentager sig.",
-            704,
-            672,
+            724,
+            622,
           ),
         },
       ],
