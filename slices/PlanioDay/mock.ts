@@ -57,20 +57,27 @@ const reminder = (
 
 const FUTURE = line("Fremtidig funktion");
 
-// Pladsholdere i appens skærmformat (Unsplash, gratis + commercial, som i
-// PhoneMockup-mocket); de rigtige skærmbilleder ligger kun i Prismic.
-function screen(unsplash_id: string, alt: string): ImageField {
+// My Planios egne skærmbilleder fra appen (Prismic-mediebiblioteket).
+function screen(asset: string, alt: string): ImageField {
   return {
-    id: `mock-${unsplash_id}`,
-    url: `https://images.unsplash.com/photo-${unsplash_id}?fit=crop&w=1320&h=2868`,
+    id: asset.slice(0, 16),
+    url: `https://images.prismic.io/myplanio/${asset}?auto=format,compress`,
     alt,
     copyright: null,
-    dimensions: { width: 1320, height: 2868 },
+    dimensions: { width: 828, height: 1792 },
     edit: { x: 0, y: 0, zoom: 1, background: "transparent" },
   } as unknown as ImageField;
 }
 
-const NO_SCREEN: ImageField = {};
+// Prismic-beskæring af samme skærmbillede: rect i originalens pixels.
+function detail(asset: string, alt: string, y: number, height: number): ImageField {
+  const field = screen(asset, alt) as unknown as Record<string, unknown>;
+  return {
+    ...field,
+    url: `${field.url as string}&rect=0,${y},828,${height}`,
+    dimensions: { width: 828, height },
+  } as unknown as ImageField;
+}
 
 export const mock: Record<string, Content.PlanioDaySlice> = {
   default: {
@@ -216,24 +223,65 @@ export const mock: Record<string, Content.PlanioDaySlice> = {
           body: line(
             "Sæt den selv, eller få hjælp af PlanioCheck: tre korte spørgsmål om kroppen, sanserne og hovedet.",
           ),
-          screen: screen("1529892485617-25f63cd7b1e9", "Dagens energi sættes med en skyder."),
-          screen_extra: screen("1495474472287-4d71bcdd2085", "PlanioCheck stiller tre spørgsmål."),
+          screen: screen(
+            "dqPpDbRgC9Ngvg-O_my-planio-dagens-energi-2x-da.png",
+            "My Planio: Dagens energi sættes med en skyder.",
+          ),
+          screen_detail: detail(
+            "dqPpDbRgC9Ngvg-O_my-planio-dagens-energi-2x-da.png",
+            "My Planio: Dagens energi sættes med en skyder fra lav til høj.",
+            1004,
+            690,
+          ),
         },
         {
           time: "07.30",
           title: h3("Planlæg dagen"),
           body: line("Noget tager energi, andet giver. Du kan altid se, hvor meget du har tilbage."),
-          screen: screen("1559056199-641a0ac8b55e", "Dagens begivenheder med skeer."),
-          screen_extra: NO_SCREEN,
+          screen: screen(
+            "IObmxM_gBXgeZawg_my-planio-planlaeg-dagen-2x-da.png",
+            "My Planio: Dagens begivenheder med skeer, og 2 skeer tilbage.",
+          ),
+          screen_detail: detail(
+            "IObmxM_gBXgeZawg_my-planio-planlaeg-dagen-2x-da.png",
+            "My Planio: Begivenheder, der tager og giver skeer.",
+            492,
+            612,
+          ),
         },
         {
-          time: "11.40",
+          time: "12.10",
           title: h3("Hvordan gik det?"),
           body: line(
             "Når du krydser af, kan du sætte ord på, hvad der tog på kræfterne, og hvad der gjorde godt.",
           ),
-          screen: screen("1495474472287-4d71bcdd2085", "Hvordan havde du det bagefter?"),
-          screen_extra: NO_SCREEN,
+          screen: screen(
+            "DFaEUldLOuXaw9y3_my-planio-hvordan-gik-det-2x-da.png",
+            "My Planio: Hvordan havde du det bagefter?",
+          ),
+          screen_detail: detail(
+            "DFaEUldLOuXaw9y3_my-planio-hvordan-gik-det-2x-da.png",
+            "My Planio: Hvad tog på kræfterne, og hvad gjorde godt?",
+            362,
+            980,
+          ),
+        },
+        {
+          time: "14.20",
+          title: h3("Faste påmindelser"),
+          body: line(
+            "Faste påmindelser er til alt det, der ikke skal fylde i kalenderen. Hver dag, hver lørdag, hver anden måned, eller lige som du vil.",
+          ),
+          screen: screen(
+            "nKZEm3PBgohK8Jcz_my-planio-faste-paamindelser-2x-da.png",
+            "My Planio: Faste påmindelser.",
+          ),
+          screen_detail: detail(
+            "nKZEm3PBgohK8Jcz_my-planio-faste-paamindelser-2x-da.png",
+            "My Planio: Faste påmindelser, der gentager sig.",
+            704,
+            672,
+          ),
         },
       ],
     },

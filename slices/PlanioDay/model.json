@@ -7,7 +7,7 @@
       "description": "Default",
       "docURL": "",
       "id": "default",
-      "imageUrl": "https://images.prismic.io/evi-engine/shared-slices/planio_day/default/78eb3e0b25f541624fed976083f46d4e71e402cb.png?auto=compress%2Cformat",
+      "imageUrl": "https://images.prismic.io/evi-engine/shared-slices/planio_day/default/479bcc43ffb534c3fff9258cabeca19e18a93432.png?auto=compress%2Cformat",
       "name": "Default",
       "primary": {
         "heading": {
@@ -636,7 +636,7 @@
       "description": "Skærmbilleder",
       "docURL": "",
       "id": "screens",
-      "imageUrl": "https://images.prismic.io/evi-engine/shared-slices/planio_day/screens/8a5ae909abd86b1191dbe4b8c66537155c2303a1.png?auto=compress%2Cformat",
+      "imageUrl": "https://images.prismic.io/evi-engine/shared-slices/planio_day/screens/1965c0e033f7ee1bb8816be3e1698c04a13c99da.png?auto=compress%2Cformat",
       "name": "Skærmbilleder",
       "primary": {
         "heading": {
@@ -684,22 +684,17 @@
               "screen": {
                 "config": {
                   "constraint": {
-                    "height": 2868,
-                    "width": 1320
+                    "height": 1792,
+                    "width": 828
                   },
                   "label": "Skærmbillede",
                   "thumbnails": []
                 },
                 "type": "Image"
               },
-              "screen_extra": {
+              "screen_detail": {
                 "config": {
-                  "constraint": {
-                    "height": 2868,
-                    "width": 1320
-                  },
-                  "label": "Ekstra skærmbillede",
-                  "thumbnails": []
+                  "label": "Udsnit"
                 },
                 "type": "Image"
               }

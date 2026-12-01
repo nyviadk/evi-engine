@@ -58,14 +58,16 @@ export function EviPhoneMockup({
         // --frame-r/--frame-p = ydre radius + bezel som brøkdel af bredden (fluid).
         "relative mx-auto aspect-18/37 [--pw:var(--evi-phone-w,min(22.5rem,100%))] [--frame-r:calc(var(--pw)/7.5)] [--frame-p:calc(var(--pw)/30)] w-(--pw)",
         "rounded-(--frame-r) bg-evi-dark p-(--frame-p)",
-        "shadow-evi-lg border border-evi-light/20",
+        // currentColor (som shadow-evi): lys kant på mørke sektioner, usynlig på
+        // lyse, hvor en lys kant om den mørke ramme ligner en hvid ring.
+        "shadow-evi-lg border border-current/15",
         className,
       )}
     >
-      {/* Dynamic Island — 110×30 → 30.55%×4.05%, top 22 → 2.97% */}
+      {/* Dynamic Island — 86×22 → 23.9%×2.97%, top 18 → 2.43% (mindre end en rigtig, så den ikke dækker skærmbilledets statuslinje) */}
       <div
         aria-hidden
-        className="absolute top-[2.97%] left-1/2 z-10 flex h-[4.05%] w-[30.55%] -translate-x-1/2 items-center justify-between rounded-full bg-evi-dark px-[4.16%]"
+        className="absolute top-[2.43%] left-1/2 z-10 flex h-[2.97%] w-[23.9%] -translate-x-1/2 items-center justify-between rounded-full bg-evi-dark px-[3.3%]"
       >
         <div className="h-[13.33%] w-[36.36%] shrink-0 rounded-full bg-evi-light/20" />
         {/* Kamera — subtile primary tint, matches reference #0d1b2a/#1b263b look */}
@@ -91,7 +93,7 @@ export function EviPhoneMockup({
       {/* isolate = stacking context, så Next Image respekterer parent's
           overflow-hidden clip på rounded corners. bg = fallback bag LQIP-bluren. */}
       <div
-        className="relative isolate size-full overflow-hidden rounded-[calc(var(--frame-r)-var(--frame-p))] border border-evi-light/10 bg-evi-dark bg-cover bg-center"
+        className="relative isolate size-full overflow-hidden rounded-[calc(var(--frame-r)-var(--frame-p))] bg-evi-dark bg-cover bg-center"
         style={blurUrl ? { backgroundImage: `url("${blurUrl}")` } : undefined}
       >
         {image ? (
@@ -99,8 +101,13 @@ export function EviPhoneMockup({
             field={image}
             fill
             // Uden sizes antager Next 100vw og henter et kæmpe billede. Mockup
-            // er max ~360px (capped) og ~75vw på mobil → hent en lille variant.
-            sizes="(min-width: 430px) 360px, 75vw"
+            // er max ~360px og ~75vw på mobil; 414px giver 2×-skærmbilleder (828px) i
+            // fuld størrelse på Retina, så de kun skaleres én gang.
+            sizes="(min-width: 430px) 414px, 75vw"
+            // Skrumpede skærmbilleder giver blød UI-tekst: imgix' skærpning gør
+            // den målbart skarpere. Tabsfrit, for komprimeret AVIF + skærpning
+            // gav farvede kanter på lille tekst ved 1× (+~10 KB pr. billede).
+            imgixParams={{ auto: ["format"], lossless: true, sharp: 20 }}
             // preload (LCP) og loading må ikke kombineres → vælg én.
             {...(preload
               ? { preload: true }

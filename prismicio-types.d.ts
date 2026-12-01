@@ -4593,14 +4593,14 @@ export interface PlanioDaySliceScreensPrimaryStepsItem {
 	screen: prismic.ImageField<never>;
 	
 	/**
-	 * Ekstra skærmbillede field in *PlanioDay → Skærmbilleder → Primary → Tidspunkter*
+	 * Udsnit field in *PlanioDay → Skærmbilleder → Primary → Tidspunkter*
 	 *
 	 * - **Field Type**: Image
 	 * - **Placeholder**: *None*
-	 * - **API ID Path**: planio_day.screens.primary.steps[].screen_extra
+	 * - **API ID Path**: planio_day.screens.primary.steps[].screen_detail
 	 * - **Documentation**: https://prismic.io/docs/fields/image
 	 */
-	screen_extra: prismic.ImageField<never>;
+	screen_detail: prismic.ImageField<never>;
 }
 
 /**
