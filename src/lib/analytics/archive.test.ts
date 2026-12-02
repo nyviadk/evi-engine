@@ -74,16 +74,16 @@ test("en række får dag, repo og alle felter i fast rækkefølge", () => {
   const row = to_archive_row({
     timestamp: "2026-11-22 20:44:08", repo: "myplanio", b1: "www.myplanio.com", b2: "prod",
     b3: "/da-dk", b4: "google.com", b5: "", b6: "DK", b7: "mobile", b8: "abc", b9: "da-dk",
-    b10: "3292", b11: "TDC", si: 1,
+    b10: "3292", b11: "TDC", si: 1, b12: "safari", b13: "",
   });
   assert.deepEqual(row, [
     "2026-11-22 20:44:08", "2026-11-22", "myplanio", "www.myplanio.com", "prod", "/da-dk",
-    "google.com", "", "DK", "mobile", "abc", "da-dk", "3292", "TDC", 1,
+    "google.com", "", "DK", "mobile", "abc", "da-dk", "3292", "TDC", 1, "safari", "",
   ]);
 });
 
 test("manglende samplingsfaktor tæller som 1", () => {
-  assert.equal(to_archive_row({ timestamp: "2026-11-22 01:00:00" }).at(-1), 1);
+  assert.equal(to_archive_row({ timestamp: "2026-11-22 01:00:00" })[14], 1);
 });
 
 // D1 er SQLite: kør arkivets rigtige SQL mod node:sqlite gennem en lille D1-lignende adapter.
@@ -171,6 +171,8 @@ test("ældre tabeller får de nye kolonner tilføjet", async () => {
   await add_missing_columns(db);
   const cols = (table: string) => sql.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
   assert.ok(cols("pageviews").includes("excluded"));
+  assert.ok(cols("pageviews").includes("browser"));
+  assert.ok(cols("pageviews").includes("worker"));
   assert.ok(cols("daily_visitors").includes("visitors_bot"));
 });
 
@@ -227,6 +229,26 @@ test("butiksklik tælles for sig: ingen sidevisning, ingen robot, ingen klik fra
   assert.deepEqual(stats.store_clicks, [
     { store: "apps.apple.com", page: "/da-dk/saadan-virker-appen", count: 1, visitors: 1 },
   ]);
+});
+
+test("Safari bag Cloudflare er iCloud Private Relay; Worker-trafik er robotter", async () => {
+  const { db } = fake_d1();
+  await db.batch(SCHEMA.map((q) => db.prepare(q)));
+  const day = "2026-11-20";
+  const cf = { b10: "13335", b11: "Cloudflare London, LLC" };
+  await store_day(db, day, [
+    ae_row("relay", `${day} 10:00:00`, { ...cf, b4: "google.com", b12: "safari" }),
+    ae_row("relay", `${day} 10:01:00`, { ...cf, b3: "/da-dk/om-os", b5: "/da-dk", b12: "safari" }),
+    ae_row("warp", `${day} 11:00:00`, { ...cf, b4: "google.com", b12: "chrome" }),
+    ae_row("worker", `${day} 12:00:00`, { ...cf, b4: "google.com", b12: "chrome", b13: "1" }),
+  ]);
+  await classify_stored_day(db, day);
+  const stats = await stats_from_archive(db, "myplanio", 0, Date.parse("2026-11-23T08:00:00Z"));
+  assert.deepEqual(
+    stats.networks.map((n) => [n.name, n.count]),
+    [["iCloud Private Relay", 2], ["Cloudflare London, LLC", 1], ["Cloudflare Workers", 1]],
+  );
+  assert.ok(stats.journeys.some((j) => j.network === "iCloud Private Relay"));
 });
 
 test("datalagring: døgn med kode, anonymiserede døgn og næste anonymisering", async () => {

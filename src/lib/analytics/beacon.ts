@@ -69,6 +69,7 @@ export async function handle_beacon(request: Request): Promise<Response> {
           as_org,
           ip: request.headers.get("cf-connecting-ip") ?? "",
           ua,
+          worker: request.headers.has("cf-worker") ? "1" : "",
           ...(store ? { kind: EVENT_KIND } : {}),
         },
         Date.now(),

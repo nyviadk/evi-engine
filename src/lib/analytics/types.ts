@@ -208,6 +208,34 @@ export const JOURNEY_LIMIT = 30;
 
 // Rækker (nyeste først) → de seneste `limit` besøgende, hver med sine sider i
 // rækkefølge. Koden skifter dagligt, så én kode = én besøgende samme døgn.
+// Apples iCloud Private Relay sender Safari-trafik ud gennem Cloudflare, Akamai
+// og Fastly, så netværket alene ligner hosting.
+const RELAY_ASNS = new Set(["13335", "36183", "54113"]);
+export const RELAY_LABEL = "iCloud Private Relay";
+export const WORKER_LABEL = "Cloudflare Workers";
+
+/** Netværksnavn til visning: Safari bag Apples relæ og Worker-trafik får egne navne. */
+export function network_label(name: string, asn: string, browser: unknown, worker: unknown): string {
+  if (String(worker ?? "") === "1") return WORKER_LABEL;
+  if (RELAY_ASNS.has(asn) && String(browser ?? "") === "safari") return RELAY_LABEL;
+  return name;
+}
+
+/** Netværksrækker grupperet på browser og worker → én række pr. visningsnavn. */
+export function merge_networks(rows: Record<string, unknown>[], limit: number): Network[] {
+  const by = new Map<string, Network>();
+  for (const r of rows) {
+    const asn = String(r.asn ?? "");
+    const name = network_label(String(r.name ?? ""), asn, r.browser, r.worker);
+    const key = `${name}|${asn}`;
+    const n = by.get(key) ?? { name, asn, count: 0, visitors: 0 };
+    n.count += Number(r.c ?? 0);
+    n.visitors += Number(r.u ?? 0);
+    by.set(key, n);
+  }
+  return [...by.values()].sort((a, b) => b.count - a.count).slice(0, limit);
+}
+
 export function to_journeys(rows: Record<string, unknown>[], limit: number): Journey[] {
   const by_hash = new Map<string, Journey>();
   for (const r of rows) {
@@ -222,7 +250,7 @@ export function to_journeys(rows: Record<string, unknown>[], limit: number): Jou
     j.pages.unshift({ time: String(r.timestamp ?? ""), path: String(r.page_path ?? "") });
     j.country = String(r.country ?? "");
     j.device = String(r.device ?? "");
-    j.network = String(r.network ?? "");
+    j.network = network_label(String(r.network ?? ""), String(r.asn ?? ""), r.browser, r.worker);
     j.referrer = String(r.source ?? "");
   }
   return [...by_hash.values()];

@@ -9,6 +9,7 @@ import {
   find_unclicked_visitors,
   to_journeys,
   JOURNEY_LIMIT,
+  merge_networks,
   type DayCount,
   type NameCount,
   type StatsData,
@@ -16,6 +17,8 @@ import {
   type Storage,
 } from "./types";
 import { LISTED_DATACENTER_ASNS } from "./datacenter-asns";
+
+const NETWORK_LIMIT = 25;
 
 // Læses via SQL-API'et (HTTP), ikke en binding — sat via `wrangler secret put`.
 declare global {
@@ -235,6 +238,10 @@ export async function query_stats(
   const base = `${prod}${exclude}`;
   // Butiksklik: samme filtre, men kun hændelses-rækkerne.
   const events = `${prod.replace("blob2 = 'prod'", `blob2 = '${EVENT_KIND}'`)}${exclude}`;
+  // Browser (blob12) og worker (blob13) findes først fra 2. dec. 2026; fejler
+  // forespørgslen med dem, vises netværkene som før.
+  const q_or = async (sql: string, fallback: string): Promise<Record<string, unknown>[]> =>
+    (await run_sql(account_id, token, sql)) ?? q(fallback);
 
   // Top-N efter en blob-kolonne (DRY — samme form for sider/kilder/lande/…).
   const top = (col: string, extra = ""): Promise<Record<string, unknown>[]> =>
@@ -274,10 +281,12 @@ export async function query_stats(
       // Ikke "from"/"to" som alias: reserverede ord.
       `SELECT blob5 AS src, blob3 AS dst, SUM(_sample_interval) AS c FROM ${DATASET} WHERE ${base} AND blob5 != '' GROUP BY blob5, blob3 ORDER BY c DESC LIMIT 30`,
     ),
-    q(
+    q_or(
+      `SELECT blob11 AS name, blob10 AS asn, blob12 AS browser, blob13 AS worker, SUM(_sample_interval) AS c, count(DISTINCT blob8) AS u FROM ${DATASET} WHERE ${base} AND blob11 != '' GROUP BY blob11, blob10, blob12, blob13 ORDER BY c DESC LIMIT 200`,
       `SELECT blob11 AS name, blob10 AS asn, SUM(_sample_interval) AS c, count(DISTINCT blob8) AS u FROM ${DATASET} WHERE ${base} AND blob11 != '' GROUP BY blob11, blob10 ORDER BY c DESC LIMIT 25`,
     ),
-    q(
+    q_or(
+      `SELECT timestamp, blob8 AS visitor, blob3 AS page_path, blob6 AS country, blob7 AS device, blob11 AS network, blob4 AS source, blob10 AS asn, blob12 AS browser, blob13 AS worker FROM ${DATASET} WHERE ${base} AND blob8 != '' ORDER BY timestamp DESC LIMIT 1000`,
       `SELECT timestamp, blob8 AS visitor, blob3 AS page_path, blob6 AS country, blob7 AS device, blob11 AS network, blob4 AS source FROM ${DATASET} WHERE ${base} AND blob8 != '' ORDER BY timestamp DESC LIMIT 1000`,
     ),
     q(
@@ -302,12 +311,7 @@ export async function query_stats(
       to: String(r.dst ?? ""),
       count: Number(r.c ?? 0),
     })),
-    networks: networks.map((r) => ({
-      name: String(r.name ?? ""),
-      asn: String(r.asn ?? ""),
-      count: Number(r.c ?? 0),
-      visitors: Number(r.u ?? 0),
-    })),
+    networks: merge_networks(networks, NETWORK_LIMIT),
     journeys: to_journeys(visits, JOURNEY_LIMIT),
     store_clicks: to_store_clicks(clicks),
     bot_visitors: bot_hashes.length,
@@ -399,6 +403,14 @@ export async function stats_from_archive(
   const top = (col: string, extra = "") =>
     q(`SELECT ${col} AS name, SUM(sample_interval) AS c FROM pageviews WHERE ${base}${extra} GROUP BY ${col} ORDER BY c DESC LIMIT 15`);
   const events = base.replace("kind = 'prod'", `kind = '${EVENT_KIND}'`);
+  // Før cron har tilføjet browser/worker-kolonnerne, fejler de nye forespørgsler.
+  const q_or = (sql: string, fallback: string): Promise<Record<string, unknown>[]> =>
+    db
+      .prepare(sql)
+      .bind(repo, from)
+      .all<Record<string, unknown>>()
+      .then((r) => r.results)
+      .catch(() => q(fallback));
 
   const [views, counts, series, pages, entries, refs, countries, devices, languages, flow, networks, visits, clicks] =
     await Promise.all([
@@ -412,8 +424,14 @@ export async function stats_from_archive(
       top("device"),
       top("locale", " AND locale != ''"),
       q(`SELECT from_path AS src, path AS dst, SUM(sample_interval) AS c FROM pageviews WHERE ${base} AND from_path != '' GROUP BY from_path, path ORDER BY c DESC LIMIT 30`),
-      q(`SELECT as_org AS name, asn, SUM(sample_interval) AS c, count(DISTINCT NULLIF(visitor, '')) AS u FROM pageviews WHERE ${base} AND as_org != '' GROUP BY as_org, asn ORDER BY c DESC LIMIT 25`),
-      q(`SELECT ts AS timestamp, visitor, path AS page_path, country, device, as_org AS network, referrer_host AS source FROM pageviews WHERE ${base} AND visitor != '' ORDER BY ts DESC LIMIT 1000`),
+      q_or(
+        `SELECT as_org AS name, asn, browser, worker, SUM(sample_interval) AS c, count(DISTINCT NULLIF(visitor, '')) AS u FROM pageviews WHERE ${base} AND as_org != '' GROUP BY as_org, asn, browser, worker ORDER BY c DESC LIMIT 200`,
+        `SELECT as_org AS name, asn, SUM(sample_interval) AS c, count(DISTINCT NULLIF(visitor, '')) AS u FROM pageviews WHERE ${base} AND as_org != '' GROUP BY as_org, asn ORDER BY c DESC LIMIT 25`,
+      ),
+      q_or(
+        `SELECT ts AS timestamp, visitor, path AS page_path, country, device, as_org AS network, referrer_host AS source, asn, browser, worker FROM pageviews WHERE ${base} AND visitor != '' ORDER BY ts DESC LIMIT 1000`,
+        `SELECT ts AS timestamp, visitor, path AS page_path, country, device, as_org AS network, referrer_host AS source FROM pageviews WHERE ${base} AND visitor != '' ORDER BY ts DESC LIMIT 1000`,
+      ),
       q(`SELECT referrer_host AS store, path AS page, SUM(sample_interval) AS c, count(DISTINCT NULLIF(visitor, '')) AS u FROM pageviews WHERE ${events} GROUP BY referrer_host, path ORDER BY c DESC LIMIT 30`),
     ]);
 
@@ -430,12 +448,7 @@ export async function stats_from_archive(
     devices: to_name_count(devices),
     languages: to_name_count(languages),
     flow: flow.map((r) => ({ from: String(r.src ?? ""), to: String(r.dst ?? ""), count: Number(r.c ?? 0) })),
-    networks: networks.map((r) => ({
-      name: String(r.name ?? ""),
-      asn: String(r.asn ?? ""),
-      count: Number(r.c ?? 0),
-      visitors: Number(r.u ?? 0),
-    })),
+    networks: merge_networks(networks, NETWORK_LIMIT),
     journeys: to_journeys(visits, JOURNEY_LIMIT),
     store_clicks: to_store_clicks(clicks),
     bot_visitors: Number(counts[0]?.bot ?? 0),

@@ -23,6 +23,20 @@ export function is_bot(ua: string): boolean {
   return ua === "" || BOT_UA.test(ua);
 }
 
+/**
+ * Grov browsertype. Safari er den eneste, der bruger iCloud Private Relay, så
+ * Safari på Cloudflare/Akamai/Fastly er et menneske bag Apples relæ. Chrome og
+ * Firefox på iOS (CriOS/FxiOS) og apps' indbyggede browsere er ikke Safari.
+ */
+export function browser_of(ua: string): string {
+  if (/Edg(A|iOS)?\//.test(ua)) return "edge";
+  if (/OPR\/|Opera/.test(ua)) return "other";
+  if (/Firefox\/|FxiOS/.test(ua)) return "firefox";
+  if (/CriOS|Chrome\//.test(ua)) return "chrome";
+  if (/Version\/[\d.]+.*Safari\//.test(ua)) return "safari";
+  return "other";
+}
+
 export function device_of(ua: string): "mobile" | "desktop" {
   return /mobi|android|iphone|ipad|ipod|windows phone/i.test(ua)
     ? "mobile"

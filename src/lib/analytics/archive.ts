@@ -15,12 +15,13 @@ declare global {
 const DAY_MS = 86_400_000;
 // Analytics Engine har ca. 90 dage; ældre end det findes ikke at hente.
 const LOOKBACK_DAYS = 89;
-// Bundne parametre pr. sætning er højst 100 i D1; én række = 15.
+// Bundne parametre pr. sætning er højst 100 i D1; én række = 17.
 const COLUMNS = [
   "ts", "day", "repo", "hostname", "kind", "path", "referrer_host", "from_path",
   "country", "device", "visitor", "locale", "asn", "as_org", "sample_interval",
+  "browser", "worker",
 ] as const;
-const ROWS_PER_INSERT = 6;
+const ROWS_PER_INSERT = 5;
 
 const ANONYMIZE_AFTER_DAYS = 365;
 // Hæv, når filtrene i classify_day ændres: døgn med besøgskode mærkes så om.
@@ -33,7 +34,7 @@ export const SCHEMA = [
     ts TEXT NOT NULL, day TEXT NOT NULL, repo TEXT NOT NULL, hostname TEXT, kind TEXT,
     path TEXT, referrer_host TEXT, from_path TEXT, country TEXT, device TEXT,
     visitor TEXT, locale TEXT, asn TEXT, as_org TEXT, sample_interval REAL NOT NULL DEFAULT 1,
-    excluded TEXT NOT NULL DEFAULT ''
+    excluded TEXT NOT NULL DEFAULT '', browser TEXT NOT NULL DEFAULT '', worker TEXT NOT NULL DEFAULT ''
   )`,
   "CREATE INDEX IF NOT EXISTS pageviews_repo_day ON pageviews (repo, day)",
   "CREATE TABLE IF NOT EXISTS archived_days (day TEXT PRIMARY KEY, rows INTEGER NOT NULL, archived_at TEXT NOT NULL)",
@@ -117,6 +118,7 @@ export function to_archive_row(r: Record<string, unknown>): (string | number)[] 
   return [
     ts, ts.slice(0, 10), s(r.repo), s(r.b1), s(r.b2), s(r.b3), s(r.b4), s(r.b5),
     s(r.b6), s(r.b7), s(r.b8), s(r.b9), s(r.b10), s(r.b11), Number.isFinite(si) && si > 0 ? si : 1,
+    s(r.b12), s(r.b13),
   ];
 }
 
@@ -127,7 +129,7 @@ async function archive_day(
   day: string,
 ): Promise<boolean> {
   const next = iso_day(Date.parse(`${day}T00:00:00Z`) + DAY_MS);
-  const blobs = Array.from({ length: 11 }, (_, i) => `blob${i + 1} AS b${i + 1}`).join(", ");
+  const blobs = Array.from({ length: 13 }, (_, i) => `blob${i + 1} AS b${i + 1}`).join(", ");
   const rows = await run_sql(
     account_id,
     token,
@@ -203,6 +205,11 @@ export async function add_missing_columns(db: D1Database): Promise<void> {
     (await db.prepare(`PRAGMA table_info(${table})`).all<{ name: string }>()).results.some((c) => c.name === column);
   if (!(await has("pageviews", "excluded"))) {
     await db.prepare("ALTER TABLE pageviews ADD COLUMN excluded TEXT NOT NULL DEFAULT ''").run();
+  }
+  for (const column of ["browser", "worker"]) {
+    if (!(await has("pageviews", column))) {
+      await db.prepare(`ALTER TABLE pageviews ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`).run();
+    }
   }
   if (!(await has("daily_visitors", "visitors_bot"))) {
     await db.prepare("ALTER TABLE daily_visitors ADD COLUMN visitors_bot INTEGER NOT NULL DEFAULT 0").run();

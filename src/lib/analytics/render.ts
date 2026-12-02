@@ -2,7 +2,7 @@
 // React/Next-side). ALLE dynamiske værdier (stier, referrers) stammer fra
 // besøgendes input → escapes altid mod XSS.
 
-import { RANGES, STORE_HOSTS, range_label, type NameCount, type StatsData } from "./types";
+import { RANGES, RELAY_LABEL, STORE_HOSTS, range_label, type NameCount, type StatsData } from "./types";
 import { render_chart, CHART_CSS, CHART_SCRIPT } from "./chart";
 
 const ESC: Record<string, string> = {
@@ -90,6 +90,9 @@ function flow_section(data: StatsData): string {
 const HOSTING =
   /server|hosting|cloud|data ?(center|services|camp)|vps|infrastructure|m247|logicweb|netlabs|palo alto|digitalocean|amazon|google|microsoft|ovh|hetzner|linode|akamai|vultr|alibaba|oracle/i;
 
+// "iCloud" matcher "cloud", men relæet er Safari-brugere.
+const is_hosting = (name: string): boolean => name !== RELAY_LABEL && HOSTING.test(name);
+
 // Viser, om datacenter-filteret kørte med den fulde liste, så en stille fejl ses.
 function datacenter_note(data: StatsData): string {
   const d = data.datacenter;
@@ -160,7 +163,7 @@ function journeys_section(data: StatsData): string {
             .filter(Boolean)
             .map(esc)
             .join(" · ");
-          const bot = HOSTING.test(j.network) ? ` <span class="tag">robot?</span>` : "";
+          const bot = is_hosting(j.network) ? ` <span class="tag">robot?</span>` : "";
           const route = j.pages.map((pg) => flow_label(pg.path, locales)).join(` <span class="arrow">→</span> `);
           const n = j.pages.length;
           return `<li class="jr"><div class="jh"><span>${meta}${bot}</span><span class="v">${n} ${n === 1 ? "side" : "sider"}</span></div><div class="route">${route}</div></li>`;
@@ -226,8 +229,8 @@ export function render_dashboard(repo: string, data: StatsData): string {
         ${flow_section(data)}
         ${list("Lande", data.countries.map((r) => ({ ...r, name: country_name(r.name) })), "Ingen data endnu.")}
         ${list("Sprog", data.languages, "Ingen data endnu.")}
-        ${network_list("Internetudbydere — sandsynligvis mennesker", data.networks.filter((n) => !HOSTING.test(n.name)), "Ingen data endnu.")}
-        ${network_list("Servere og hosting — sandsynligvis robotter", data.networks.filter((n) => HOSTING.test(n.name)), "Ingen fundet.", datacenter_note(data))}
+        ${network_list("Internetudbydere — sandsynligvis mennesker", data.networks.filter((n) => !is_hosting(n.name)), "Ingen data endnu.")}
+        ${network_list("Servere og hosting — sandsynligvis robotter", data.networks.filter((n) => is_hosting(n.name)), "Ingen fundet.", datacenter_note(data))}
         ${journeys_section(data)}
         ${storage_section(data)}
       </div>`

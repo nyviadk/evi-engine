@@ -1,6 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { is_staging_domain } from "@/src/lib/seo/domains";
 import {
+  browser_of,
   device_of,
   is_bot,
   is_countable_navigation,
@@ -24,8 +25,8 @@ declare global {
  * vælte et request.
  *
  * Datamodel: index = repo (tenant, så flere domæner ruller op i ét tal); blobs =
- * hostname · kind(prod/staging) · path · referrer_host · from_path · country ·
- * device · visitor_hash · locale; double = 1. `path` er besøgtes rigtige URL
+ * hostname · kind(prod/staging/event) · path · referrer_host · from_path · country ·
+ * device · visitor_hash · locale · asn · as_org · browser · worker; double = 1. `path` er besøgtes rigtige URL
  * (sprog-versioner har hver deres sti); `locale` er en egen dimension til
  * breakdown/filter — også korrekt for default-sproget, hvor stien ingen prefix har.
  */
@@ -54,6 +55,8 @@ export type PageviewWrite = {
   ua: string;
   /** Sat for hændelser (fx butiksklik): erstatter prod/staging i blob2. */
   kind?: string;
+  /** "1", når requestet kom fra en Cloudflare Worker (CF-Worker-headeren). */
+  worker: string;
 };
 
 export async function write_pageview(
@@ -80,6 +83,8 @@ export async function write_pageview(
       w.locale,
       w.asn,
       w.as_org,
+      browser_of(w.ua),
+      w.worker,
     ],
     doubles: [1],
   });
@@ -121,6 +126,7 @@ export async function record_pageview(
         as_org,
         ip: request.headers.get("cf-connecting-ip") ?? "",
         ua: request.headers.get("user-agent") ?? "",
+        worker: request.headers.has("cf-worker") ? "1" : "",
       },
       Date.now(),
     );
