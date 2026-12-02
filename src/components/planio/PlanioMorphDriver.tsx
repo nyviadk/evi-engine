@@ -111,7 +111,11 @@ export function PlanioMorphDriver(): React.ReactElement {
 
   return (
     <>
-      <style>{SCROLL_DRIVEN_CSS}</style>
+      {/* href + precedence: React 19 flytter den op i <head> (HTML tillader
+          ikke <style> i <body>). */}
+      <style href="planio-morph" precedence="evi">
+        {SCROLL_DRIVEN_CSS}
+      </style>
       <span ref={ref} hidden data-slot="planio-morph-driver" />
     </>
   );

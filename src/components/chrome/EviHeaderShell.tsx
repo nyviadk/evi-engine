@@ -41,7 +41,11 @@ export function EviHeaderShell({
 
   return (
     <>
-      <style>{breakpointCss}</style>
+      {/* href + precedence: React 19 flytter den op i <head> (HTML tillader
+          ikke <style> i <body>) og samler ens breakpoints til én. */}
+      <style href={`evi-nav-bp-${navBreakpoint}`} precedence="evi">
+        {breakpointCss}
+      </style>
       <header
         data-slot="evi-header-shell"
         data-theme={theme}

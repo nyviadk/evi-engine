@@ -75,11 +75,7 @@ export function FaqAccordionLayout({
               <EviAccordionItem
                 key={i}
                 summary={
-                  <EviRichText
-                    field={item.question}
-                    linkResolver={linkResolver}
-                    className="[&_h3]:m-0 [&_h3]:text-base [&_h3]:leading-snug [&_h3]:font-semibold md:[&_h3]:text-lg"
-                  />
+                  <EviRichText.Raw field={item.question} linkResolver={linkResolver} />
                 }
               >
                 <EviRichText

@@ -3,7 +3,6 @@ import { PrismicNextLink } from "@prismicio/next";
 
 import { EviSection } from "@/src/components/layout/EviSection";
 import { EviRow } from "@/src/components/layout/EviRow";
-import { EviStack } from "@/src/components/layout/EviStack";
 import { EviAccordion, EviAccordionItem } from "@/src/components/ui/EviAccordion";
 import { EviButton } from "@/src/components/ui/EviButton";
 import { EviHeadingGroup } from "@/src/components/typography/EviHeadingGroup";
@@ -90,9 +89,9 @@ export function ReleaseNotesDefaultLayout({
                   key={i}
                   open={i === 0}
                   summary={
-                    <EviStack gap="xs">
+                    <>
                       {(version || date) && (
-                        <span className="text-sm opacity-75">
+                        <span className="mb-1 block text-sm opacity-75">
                           {version}
                           {version && date && " · "}
                           {date && (
@@ -100,12 +99,8 @@ export function ReleaseNotesDefaultLayout({
                           )}
                         </span>
                       )}
-                      <EviRichText
-                        field={release.title}
-                        linkResolver={linkResolver}
-                        className="[&_h3]:m-0 [&_h3]:text-base [&_h3]:leading-snug [&_h3]:font-semibold md:[&_h3]:text-lg"
-                      />
-                    </EviStack>
+                      <EviRichText.Raw field={release.title} linkResolver={linkResolver} />
+                    </>
                   }
                 >
                   <EviRichText

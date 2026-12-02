@@ -12,7 +12,7 @@ import { EviAccordionSummary } from "@/src/components/ui/EviAccordionSummary";
  *
  * @example
  * <EviAccordion>
- *   <EviAccordionItem summary={<EviRichText field={q} .../>}>
+ *   <EviAccordionItem summary={<EviRichText.Raw field={q} .../>}>
  *     <EviRichText field={a} .../>
  *   </EviAccordionItem>
  * </EviAccordion>
@@ -37,7 +37,10 @@ export type EviAccordionItemProps = Omit<
   React.ComponentProps<"details">,
   "title"
 > & {
-  /** Klikbar overskrift (spørgsmålet). MÅ IKKE indeholde interaktivt indhold (a11y). */
+  /**
+   * Klikbar overskrift (spørgsmålet). Kun tekst og overskrifter (fx
+   * EviRichText.Raw med en h3), ingen div og intet interaktivt indhold.
+   */
   summary: React.ReactNode;
 };
 
@@ -53,10 +56,12 @@ export function EviAccordionItem({
       className={cn("border-b border-current/10", className)}
       {...props}
     >
-      <EviAccordionSummary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-        <div className="min-w-0 flex-1">{summary}</div>
+      {/* <summary> må kun rumme tekst og overskrifter (ingen div), så pilen
+          står absolut i højre side i stedet for i en flex-række. */}
+      <EviAccordionSummary className="relative block cursor-pointer list-none py-5 pe-9 focus-visible:outline-2 focus-visible:outline-offset-2 [&_h3]:m-0 [&_h3]:text-base [&_h3]:leading-snug [&_h3]:font-semibold [&_h3]:tracking-[-0.01em] md:[&_h3]:text-lg [&::-webkit-details-marker]:hidden">
+        {summary}
         <ChevronDown
-          className="evi-accordion-chevron size-5 shrink-0"
+          className="evi-accordion-chevron absolute inset-e-0 top-[calc(50%-0.625rem)] size-5"
           aria-hidden
         />
       </EviAccordionSummary>
