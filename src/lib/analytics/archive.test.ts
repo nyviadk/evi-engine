@@ -205,6 +205,30 @@ test("dashboardet læser arkivet: robotter, datacentre og staging tælles ikke",
   assert.equal(later.journeys.length, 0);
 });
 
+test("butiksklik tælles for sig: ingen sidevisning, ingen robot, ingen klik fra robotter", async () => {
+  const { db } = fake_d1();
+  await db.batch(SCHEMA.map((q) => db.prepare(q)));
+  const day = "2026-11-20";
+  const click = { b2: "event", b4: "apps.apple.com", b3: "/da-dk/saadan-virker-appen" };
+  await store_day(db, day, [
+    // Menneske med én side + et klik: må ikke ligne "flere sider uden klik".
+    ae_row("human", `${day} 10:00:00`, { b3: "/da-dk/saadan-virker-appen", b4: "google.com" }),
+    ae_row("human", `${day} 10:02:00`, click),
+    // Robot (flere sider uden klik): dens butiksklik tæller ikke.
+    ae_row("reload", `${day} 11:00:00`),
+    ae_row("reload", `${day} 11:00:30`),
+    ae_row("reload", `${day} 11:01:00`, click),
+  ]);
+  await classify_stored_day(db, day);
+  const stats = await stats_from_archive(db, "myplanio", 0, Date.parse("2026-11-23T08:00:00Z"));
+  assert.equal(stats.views, 1);
+  assert.equal(stats.visitors, 1);
+  assert.deepEqual(stats.referrers, [{ name: "google.com", count: 1 }]);
+  assert.deepEqual(stats.store_clicks, [
+    { store: "apps.apple.com", page: "/da-dk/saadan-virker-appen", count: 1, visitors: 1 },
+  ]);
+});
+
 test("datalagring: døgn med kode, anonymiserede døgn og næste anonymisering", async () => {
   const { db } = fake_d1();
   await db.batch(SCHEMA.map((q) => db.prepare(q)));

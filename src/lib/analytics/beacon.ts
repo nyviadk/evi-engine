@@ -1,8 +1,10 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { get_tenant_config } from "@/src/lib/kv/tenants";
+import { is_staging_domain } from "@/src/lib/seo/domains";
 import { validate_hostname } from "@/src/lib/utils/security";
 import { is_bot } from "./derive";
 import { write_pageview } from "./pageview";
+import { EVENT_KIND, STORE_HOSTS } from "./types";
 
 // Modtager EviBeacon'ens POST ved interne soft-navigationer (klik på <Link>),
 // som serveren ikke kan tælle pålideligt. First-party + same-origin, så
@@ -20,6 +22,8 @@ export async function handle_beacon(request: Request): Promise<Response> {
       p?: unknown;
       from?: unknown;
       l?: unknown;
+      e?: unknown;
+      h?: unknown;
     };
     const path = typeof body.p === "string" ? body.p : "";
     const from = typeof body.from === "string" ? body.from : "";
@@ -28,6 +32,14 @@ export async function handle_beacon(request: Request): Promise<Response> {
 
     const hostname = validate_hostname(request.headers.get("host") ?? "");
     if (!hostname) return no_content();
+
+    // Butiksklik: kun kendte butikker og kun på rigtige domæner (et preview-
+    // klik ville ellers tælle som en kundes). Butikkens host i referrer-feltet.
+    const store = body.e === "store" && typeof body.h === "string" ? body.h : null;
+    if (body.e !== undefined && (store === null || !Object.hasOwn(STORE_HOSTS, store))) {
+      return no_content();
+    }
+    if (store && is_staging_domain(hostname)) return no_content();
     const tenant = await get_tenant_config(hostname);
     if (!tenant) return no_content();
 
@@ -50,13 +62,14 @@ export async function handle_beacon(request: Request): Promise<Response> {
           hostname,
           path: path.toLowerCase(),
           locale,
-          referrer_host: "",
-          from_path,
+          referrer_host: store ?? "",
+          from_path: store ? "" : from_path,
           country,
           asn,
           as_org,
           ip: request.headers.get("cf-connecting-ip") ?? "",
           ua,
+          ...(store ? { kind: EVENT_KIND } : {}),
         },
         Date.now(),
       ),

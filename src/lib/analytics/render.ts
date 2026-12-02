@@ -2,7 +2,7 @@
 // React/Next-side). ALLE dynamiske værdier (stier, referrers) stammer fra
 // besøgendes input → escapes altid mod XSS.
 
-import { RANGES, range_label, type NameCount, type StatsData } from "./types";
+import { RANGES, STORE_HOSTS, range_label, type NameCount, type StatsData } from "./types";
 import { render_chart, CHART_CSS, CHART_SCRIPT } from "./chart";
 
 const ESC: Record<string, string> = {
@@ -115,6 +115,21 @@ function network_list(title: string, rows: StatsData["networks"], empty: string,
   return `<section class="card"><h2>${esc(title)}</h2>${p}<ul>${items}</ul></section>`;
 }
 
+// Pr. butik og side, så man kan se, hvilke sider der får folk til at hente appen.
+function store_section(data: StatsData): string {
+  const locales = new Set(data.languages.map((l) => l.name));
+  const total = data.store_clicks.reduce((n, c) => n + c.count, 0);
+  const items = data.store_clicks.length
+    ? data.store_clicks
+        .map((c) => {
+          const who = c.visitors ? ` · ${fmt(c.visitors)} pers.` : "";
+          return `<li><span class="k">${esc(STORE_HOSTS[c.store] ?? c.store)} · fra ${flow_label(c.page, locales)}</span><span class="v">${fmt(c.count)}${who}</span></li>`;
+        })
+        .join("")
+    : `<li class="empty">Ingen klik endnu.</li>`;
+  return `<section class="card"><h2>Klik på butiksknapper${total ? ` · ${fmt(total)}` : ""}</h2><p class="note">Klik på App Store og Google Play. Scanninger af QR-koden kan ikke tælles.</p><ul>${items}</ul></section>`;
+}
+
 const TIME = new Intl.DateTimeFormat("da-DK", {
   timeZone: "Europe/Copenhagen",
   day: "numeric",
@@ -203,6 +218,7 @@ export function render_dashboard(repo: string, data: StatsData): string {
       </div>
       ${render_chart(data.timeseries, data.days)}
       <div class="grid">
+        ${store_section(data)}
         ${list("Mest besøgte sider", data.top_pages, "Ingen data endnu.")}
         ${list("Landingssider", data.entry_pages, "Ingen data endnu.")}
         ${list("Kilder", data.referrers, "Ingen eksterne kilder endnu.")}

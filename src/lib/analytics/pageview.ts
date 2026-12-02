@@ -52,6 +52,8 @@ export type PageviewWrite = {
   as_org: string;
   ip: string;
   ua: string;
+  /** Sat for hændelser (fx butiksklik): erstatter prod/staging i blob2. */
+  kind?: string;
 };
 
 export async function write_pageview(
@@ -68,7 +70,7 @@ export async function write_pageview(
     indexes: [w.repo],
     blobs: [
       w.hostname,
-      is_staging_domain(w.hostname) ? "staging" : "prod",
+      w.kind ?? (is_staging_domain(w.hostname) ? "staging" : "prod"),
       w.path,
       w.referrer_host,
       w.from_path,

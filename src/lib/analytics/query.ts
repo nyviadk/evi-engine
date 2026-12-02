@@ -4,6 +4,7 @@ import {
   LIVE_MAX_DAYS,
   clamp_days,
   empty_stats,
+  EVENT_KIND,
   find_burst_bots,
   find_unclicked_visitors,
   to_journeys,
@@ -11,6 +12,7 @@ import {
   type DayCount,
   type NameCount,
   type StatsData,
+  type StoreClick,
   type Storage,
 } from "./types";
 import { LISTED_DATACENTER_ASNS } from "./datacenter-asns";
@@ -231,6 +233,8 @@ export async function query_stats(
     ? ` AND blob8 NOT IN (${excluded.map((h) => `'${h}'`).join(",")})`
     : "";
   const base = `${prod}${exclude}`;
+  // Butiksklik: samme filtre, men kun hændelses-rækkerne.
+  const events = `${prod.replace("blob2 = 'prod'", `blob2 = '${EVENT_KIND}'`)}${exclude}`;
 
   // Top-N efter en blob-kolonne (DRY — samme form for sider/kilder/lande/…).
   const top = (col: string, extra = ""): Promise<Record<string, unknown>[]> =>
@@ -251,6 +255,7 @@ export async function query_stats(
     flow,
     networks,
     visits,
+    clicks,
   ] = await Promise.all([
     q(`SELECT SUM(_sample_interval) AS c FROM ${DATASET} WHERE ${base}`),
     q(
@@ -274,6 +279,9 @@ export async function query_stats(
     ),
     q(
       `SELECT timestamp, blob8 AS visitor, blob3 AS page_path, blob6 AS country, blob7 AS device, blob11 AS network, blob4 AS source FROM ${DATASET} WHERE ${base} AND blob8 != '' ORDER BY timestamp DESC LIMIT 1000`,
+    ),
+    q(
+      `SELECT blob4 AS store, blob3 AS page, SUM(_sample_interval) AS c, count(DISTINCT blob8) AS u FROM ${DATASET} WHERE ${events} GROUP BY blob4, blob3 ORDER BY c DESC LIMIT 30`,
     ),
   ]);
 
@@ -301,6 +309,7 @@ export async function query_stats(
       visitors: Number(r.u ?? 0),
     })),
     journeys: to_journeys(visits, JOURNEY_LIMIT),
+    store_clicks: to_store_clicks(clicks),
     bot_visitors: bot_hashes.length,
     archive: false,
     storage: await storage_status(cf?.env?.EVI_STATS_ARCHIVE, repo),
@@ -389,8 +398,9 @@ export async function stats_from_archive(
       .catch(() => []);
   const top = (col: string, extra = "") =>
     q(`SELECT ${col} AS name, SUM(sample_interval) AS c FROM pageviews WHERE ${base}${extra} GROUP BY ${col} ORDER BY c DESC LIMIT 15`);
+  const events = base.replace("kind = 'prod'", `kind = '${EVENT_KIND}'`);
 
-  const [views, counts, series, pages, entries, refs, countries, devices, languages, flow, networks, visits] =
+  const [views, counts, series, pages, entries, refs, countries, devices, languages, flow, networks, visits, clicks] =
     await Promise.all([
       q(`SELECT SUM(sample_interval) AS c FROM pageviews WHERE ${base}`),
       q("SELECT SUM(visitors_human) AS human, SUM(visitors_bot) AS bot FROM daily_visitors WHERE repo = ? AND day >= ?"),
@@ -404,6 +414,7 @@ export async function stats_from_archive(
       q(`SELECT from_path AS src, path AS dst, SUM(sample_interval) AS c FROM pageviews WHERE ${base} AND from_path != '' GROUP BY from_path, path ORDER BY c DESC LIMIT 30`),
       q(`SELECT as_org AS name, asn, SUM(sample_interval) AS c, count(DISTINCT NULLIF(visitor, '')) AS u FROM pageviews WHERE ${base} AND as_org != '' GROUP BY as_org, asn ORDER BY c DESC LIMIT 25`),
       q(`SELECT ts AS timestamp, visitor, path AS page_path, country, device, as_org AS network, referrer_host AS source FROM pageviews WHERE ${base} AND visitor != '' ORDER BY ts DESC LIMIT 1000`),
+      q(`SELECT referrer_host AS store, path AS page, SUM(sample_interval) AS c, count(DISTINCT NULLIF(visitor, '')) AS u FROM pageviews WHERE ${events} GROUP BY referrer_host, path ORDER BY c DESC LIMIT 30`),
     ]);
 
   return {
@@ -426,9 +437,19 @@ export async function stats_from_archive(
       visitors: Number(r.u ?? 0),
     })),
     journeys: to_journeys(visits, JOURNEY_LIMIT),
+    store_clicks: to_store_clicks(clicks),
     bot_visitors: Number(counts[0]?.bot ?? 0),
     archive: true,
     storage: await storage_status(db, repo, now),
     datacenter: null,
   };
+}
+
+function to_store_clicks(rows: Record<string, unknown>[]): StoreClick[] {
+  return rows.map((r) => ({
+    store: String(r.store ?? ""),
+    page: String(r.page ?? ""),
+    count: Number(r.c ?? 0),
+    visitors: Number(r.u ?? 0),
+  }));
 }

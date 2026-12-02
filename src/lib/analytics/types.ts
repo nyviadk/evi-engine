@@ -30,6 +30,19 @@ export type Storage = {
   last_run: string;
 };
 
+/**
+ * Klik på et link til en app-butik. Gemmes som en række med kind "event" (blob2),
+ * så alle sidevisnings-forespørgsler (kind "prod") springer dem over uden filter;
+ * butikkens host står i referrer-feltet (blob4).
+ */
+export const STORE_HOSTS: Record<string, string> = {
+  "apps.apple.com": "App Store",
+  "play.google.com": "Google Play",
+};
+export const EVENT_KIND = "event";
+
+export type StoreClick = { store: string; page: string; count: number; visitors: number };
+
 export type StatsData = {
   ok: boolean;
   days: number;
@@ -45,6 +58,7 @@ export type StatsData = {
   flow: Flow[];
   networks: Network[];
   journeys: Journey[];
+  store_clicks: StoreClick[];
   /** Besøgende, der ligner robotter (bølger + flere sider uden klik), trukket fra alle tal. */
   bot_visitors: number;
   /** Tallene kommer fra det permanente arkiv (til og med i går), ikke Analytics Engine. */
@@ -88,6 +102,7 @@ export function empty_stats(days: number): StatsData {
     flow: [],
     networks: [],
     journeys: [],
+    store_clicks: [],
     bot_visitors: 0,
     archive: false,
     storage: null,
