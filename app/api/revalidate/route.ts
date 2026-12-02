@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { sync_tenants_for_repo } from "@/src/lib/kv/sync";
+import { submit_published } from "@/src/lib/seo/indexnow";
 
 /**
  * Konstant-tids sammenligning af to strings via crypto.subtle.timingSafeEqual.
@@ -36,7 +37,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (body.length > 100_000) {
       return new NextResponse("Payload too large", { status: 413 });
     }
-    let json_data: { domain?: unknown; secret?: unknown };
+    let json_data: { domain?: unknown; secret?: unknown; documents?: unknown };
     try {
       json_data = JSON.parse(body);
     } catch {
@@ -68,6 +69,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     // invalideres samlet. `{ expire: 0 }` = immediate: næste request bliver
     // blocking cache-miss og henter fresh content.
     revalidateTag(`prismic-${prismic_repo}`, { expire: 0 });
+
+    // IndexNow: de udgivne dokumenters adresser til søgemaskinerne. Fejler
+    // aldrig webhooken (submit_published fanger og logger selv).
+    const documents = Array.isArray(json_data.documents)
+      ? json_data.documents.filter((d): d is string => typeof d === "string")
+      : [];
+    await submit_published(prismic_repo, documents);
 
     return NextResponse.json({
       revalidated: true,

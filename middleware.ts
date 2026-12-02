@@ -12,6 +12,7 @@ import {
 } from "./src/lib/utils/security";
 import { redirect_key } from "./src/lib/utils/redirect-key";
 import { is_staging_domain } from "./src/lib/seo/domains";
+import { handle_indexnow_key } from "./src/lib/seo/indexnow";
 
 export const runtime = "experimental-edge";
 
@@ -231,6 +232,11 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   if (canonical) return canonical;
   if (!tenant) return create_response_with_hsts(NextResponse.next());
 
+  // .txt går gennem middleware (se matcher) kun for IndexNow-nøglefilen.
+  if (pathname.toLowerCase().endsWith(".txt")) {
+    return create_response_with_hsts(await handle_indexnow_key(pathname, hostname));
+  }
+
   const vanity = resolve_vanity_redirect(tenant, pathname, request);
   if (vanity) return vanity;
 
@@ -279,6 +285,6 @@ export const config = {
      * Junk-endelser som .php/.env/.git ekskluderes IKKE med vilje — de falder
      * igennem til middleware, så BOT_SCANNER_PATH kan 404'e scannere billigt.
      */
-    "/((?!api|_next/static|_next/image|assets|slice-simulator|slice-preview|favicon.ico|sitemap.xml|robots.txt|\\.well-known|.*\\.(?:css|js|mjs|map|json|xml|txt|ico|png|jpe?g|gif|svg|webp|avif|woff2?|ttf|otf|eot|pdf|mp4|webm|mp3|zip)$).*)",
+    "/((?!api|_next/static|_next/image|assets|slice-simulator|slice-preview|favicon.ico|sitemap.xml|robots.txt|\\.well-known|.*\\.(?:css|js|mjs|map|json|xml|ico|png|jpe?g|gif|svg|webp|avif|woff2?|ttf|otf|eot|pdf|mp4|webm|mp3|zip)$).*)",
   ],
 };
