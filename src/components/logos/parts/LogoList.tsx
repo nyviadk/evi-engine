@@ -72,6 +72,9 @@ function Logo({
     <PrismicNextImage
       field={{ ...item.logo, alt: label }}
       height={LOGO_HEIGHT_PX}
+      // PrismicNextImage regner bredden ud uden at afrunde (fx 212.196…), og
+      // HTML kræver hele tal i width.
+      width={Math.round((LOGO_HEIGHT_PX * item.logo.dimensions.width) / item.logo.dimensions.height)}
       fallbackAlt=""
       loading={eager ? "eager" : undefined}
       className="h-8 w-auto max-w-40 object-contain"
