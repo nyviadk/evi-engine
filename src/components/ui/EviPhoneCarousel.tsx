@@ -18,7 +18,8 @@ type PhoneLayout =
   | "back-to-back" // 3D rotateY udad (±25°)
   | "perspective" // 3D rotateY 18° på hver
   | "floating" // skewY + drop-shadow
-  | "masked"; // vifte i gradient-boks, bund clippet
+  | "masked" // vifte i gradient-boks, bund clippet
+  | "inset"; // én telefon + en lille, der overlapper nederst til højre (også på mobil)
 
 export type EviPhoneCarouselProps = {
   /** Screenshots — ét mockup pr. billede. Tomme felter skippes. */
@@ -36,8 +37,21 @@ export type EviPhoneCarouselProps = {
    * reelt er ét billede — flere billeder skal ikke preloades (doc). @default false.
    */
   preload?: boolean;
+  /**
+   * "start": venstrestil telefoner, der står samlet, mens sektionen er stablet
+   * (som EviSplit, @3xl/section), så de flugter med teksten over dem. @default "center"
+   */
+  mobileAlign?: "start" | "center";
   className?: string;
 };
+
+// "inset": den lille telefons bredde som brøkdel af den store, og hvor meget
+// af dens egen bredde der ligger ind over den store.
+const INSET_SIZE = 0.68;
+const INSET_OVERLAP = 0.3;
+// Samme loft som de andre layouts; samlet her, så "inset" kan justeres alene.
+const INSET_MAX = "22.5rem";
+const INSET_DVH = "31.6dvh";
 
 const OVERLAP: Partial<Record<PhoneLayout, number>> = {
   fan: 0.31,
@@ -70,6 +84,8 @@ function footprint(layout: PhoneLayout, count: number): number {
       return 1.05 * n;
     case "floating":
       return 1.12 * n;
+    case "inset": // stor + lille (INSET_SIZE) minus overlappet
+      return 1 + (n - 1) * INSET_SIZE * (1 - INSET_OVERLAP);
   }
 }
 
@@ -118,6 +134,16 @@ function phoneStyle(
       break;
     case "row":
       break;
+    case "inset":
+      // Sat direkte (ikke via --phone-shift), så overlappet også gælder i en
+      // smal kolonne; --phone-size skalerer kun den lille telefon.
+      if (i > 0) {
+        style["--phone-size"] = INSET_SIZE;
+        style.marginLeft = `calc(var(--evi-phone-w) * -${INSET_OVERLAP})`;
+        style.marginTop = "calc(var(--evi-phone-w) * 0.6)";
+        style.zIndex = 1;
+      }
+      break;
   }
 
   if (transform.length) style["--phone-transform"] = transform.join(" ");
@@ -141,6 +167,7 @@ const PAD_Y: Record<PhoneLayout, string> = {
   perspective: "",
   floating: "@[430px]/phones:pt-4 @[430px]/phones:pb-28",
   masked: "",
+  inset: "",
 };
 
 /**
@@ -158,6 +185,7 @@ export function EviPhoneCarousel({
   fill,
   eager = false,
   preload = false,
+  mobileAlign = "center",
   className,
 }: EviPhoneCarouselProps): React.ReactElement | null {
   const images = fields.filter((f) => isFilled.image(f));
@@ -169,14 +197,18 @@ export function EviPhoneCarousel({
   const preloadLcp = preload && count === 1;
   const center = (count - 1) / 2;
   const single = count === 1;
+  // Ingen scroll: én telefon, eller en sammensat, der altid står samlet.
+  const still = single || layout === "inset";
   const perspective = layout === "back-to-back" || layout === "perspective";
 
   // Composition-fit (≥430px container): phone-bredden = andel af container så
   // hele footprint'et (inkl. rotation) fylder ≤90cqw → skalerer ned uden
   // overflow. Stadig capped ved 360px + ~65dvh (min inde i --pw-desktop).
+  // "inset" regner altid med pladsen til den lille telefon, så den store er
+  // lige stor i alle søskende, også dem uden et ekstra billede.
   const fitFactor = Math.min(
     100,
-    Math.max(20, Math.floor(90 / footprint(layout, count))),
+    Math.max(20, Math.floor(90 / footprint(layout, layout === "inset" ? 2 : count))),
   );
 
   const gapClass =
@@ -195,28 +227,39 @@ export function EviPhoneCarousel({
       className={cn("col-span-12 w-full @container/phones", className)}
       style={
         {
-          "--pw-mobile": single
-            ? "min(22.5rem,80cqw,31.6dvh)"
-            : "min(22.5rem,60cqw,31.6dvh)",
-          "--pw-desktop": `min(22.5rem,${fitFactor}cqw,31.6dvh)`,
+          "--pw-mobile":
+            layout === "inset"
+              ? `min(${INSET_MAX},${fitFactor}cqw,${INSET_DVH})`
+              : single
+                ? "min(22.5rem,80cqw,31.6dvh)"
+                : "min(22.5rem,60cqw,31.6dvh)",
+          "--pw-desktop":
+            layout === "inset"
+              ? `min(${INSET_MAX},${fitFactor}cqw,${INSET_DVH})`
+              : `min(22.5rem,${fitFactor}cqw,31.6dvh)`,
         } as CSSProperties
       }
     >
       <div
         data-slot="evi-phone-track"
         data-layout={layout}
+        data-still={still || undefined}
         // role="group" samler telefonerne; ingen hardcodet aria-label (locale-
         // specifik) — hvert billede bærer sin egen Prismic-alt. tabIndex kun i
         // scroll-tilstand (flere billeder, smal container) så tastatur kan pil-scrolle.
         role="group"
-        tabIndex={single ? undefined : 0}
+        tabIndex={still ? undefined : 0}
         className={cn(
           "flex w-full gap-4 py-4",
-          single
-            ? "justify-center @[430px]/phones:py-0"
+          still
+            ? cn(
+                mobileAlign === "start" ? "justify-start @3xl/section:justify-center" : "justify-center",
+                "@[430px]/phones:py-0",
+              )
             : "snap-x snap-mandatory overflow-x-auto scroll-p-6 px-6 @[430px]/phones:snap-none @[430px]/phones:justify-center @[430px]/phones:overflow-visible @[430px]/phones:scroll-p-0 @[430px]/phones:px-0 @[430px]/phones:py-0",
           gapClass,
           perspective && "@[430px]/phones:perspective-[1400px]",
+          layout === "inset" && "items-start",
           layout === "masked" &&
             cn(
               "rounded-evi @[430px]/phones:h-[calc(var(--evi-phone-w)*1.39)] @[430px]/phones:items-start @[430px]/phones:overflow-hidden @[430px]/phones:pt-[calc(var(--evi-phone-w)*0.178)]",

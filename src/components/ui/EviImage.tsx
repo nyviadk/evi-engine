@@ -1,5 +1,5 @@
 import { isFilled, type ImageField } from "@prismicio/client";
-import { PrismicNextImage, type PrismicNextImageProps } from "@prismicio/next";
+import { PrismicNextImage } from "@prismicio/next";
 import { force_jpg, jpg_srcset, lqip_url } from "@/src/lib/utils/imgix";
 import { cn } from "@/src/lib/utils/cn";
 
@@ -68,11 +68,6 @@ export type EviImageProps = Omit<React.ComponentProps<"div">, "children"> & {
    * ikke findes → brug det ikke der. @default false
    */
   hoverZoom?: boolean;
-  /**
-   * Ekstra imgix-parametre til next/image-stien, fx skærpning af skrumpede
-   * app-skærmbilleder. Ignoreres på hero-/art direction-stien (rå `<img>`).
-   */
-  imgixParams?: PrismicNextImageProps["imgixParams"];
 };
 
 const aspectClasses: Record<AspectRatio, string> = {
@@ -113,7 +108,6 @@ export function EviImage({
   rounded = true,
   circle = false,
   hoverZoom = false,
-  imgixParams,
   style,
   ...props
 }: EviImageProps): React.ReactElement | null {
@@ -222,7 +216,6 @@ export function EviImage({
         fallbackAlt=""
         sizes={sizes}
         loading="lazy"
-        imgixParams={imgixParams}
       />
     </div>
   );

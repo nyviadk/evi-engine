@@ -69,15 +69,7 @@ function screen(asset: string, alt: string): ImageField {
   } as unknown as ImageField;
 }
 
-// Prismic-beskæring af samme skærmbillede: rect i originalens pixels.
-function detail(asset: string, alt: string, y: number, height: number): ImageField {
-  const field = screen(asset, alt) as unknown as Record<string, unknown>;
-  return {
-    ...field,
-    url: `${field.url as string}&rect=0,${y},828,${height}`,
-    dimensions: { width: 828, height },
-  } as unknown as ImageField;
-}
+const NO_SCREEN: ImageField = {};
 
 export const mock: Record<string, Content.PlanioDaySlice> = {
   default: {
@@ -227,11 +219,9 @@ export const mock: Record<string, Content.PlanioDaySlice> = {
             "dqPpDbRgC9Ngvg-O_my-planio-dagens-energi-2x-da.png",
             "My Planio: Dagens energi sættes med en skyder.",
           ),
-          screen_detail: detail(
-            "dqPpDbRgC9Ngvg-O_my-planio-dagens-energi-2x-da.png",
-            "My Planio: Dagens energi sættes med en skyder fra lav til høj.",
-            1004,
-            690,
+          screen_extra: screen(
+            "B423bsoRmCsFFAM6_my-planio-planiocheck-2x-da-v2.png",
+            "My Planio: PlanioCheck spørger, hvor meget du kan rumme lige nu, med fem svar.",
           ),
         },
         {
@@ -242,12 +232,7 @@ export const mock: Record<string, Content.PlanioDaySlice> = {
             "IObmxM_gBXgeZawg_my-planio-planlaeg-dagen-2x-da.png",
             "My Planio: Dagens begivenheder med skeer, og 2 skeer tilbage.",
           ),
-          screen_detail: detail(
-            "IObmxM_gBXgeZawg_my-planio-planlaeg-dagen-2x-da.png",
-            "My Planio: Begivenheder, der tager og giver skeer.",
-            492,
-            600,
-          ),
+          screen_extra: NO_SCREEN,
         },
         {
           time: "12.10",
@@ -259,12 +244,7 @@ export const mock: Record<string, Content.PlanioDaySlice> = {
             "DFaEUldLOuXaw9y3_my-planio-hvordan-gik-det-2x-da.png",
             "My Planio: Hvordan havde du det bagefter?",
           ),
-          screen_detail: detail(
-            "DFaEUldLOuXaw9y3_my-planio-hvordan-gik-det-2x-da.png",
-            "My Planio: Hvad tog på kræfterne, og hvad gjorde godt?",
-            362,
-            980,
-          ),
+          screen_extra: NO_SCREEN,
         },
         {
           time: "14.20",
@@ -276,12 +256,7 @@ export const mock: Record<string, Content.PlanioDaySlice> = {
             "nKZEm3PBgohK8Jcz_my-planio-faste-paamindelser-2x-da.png",
             "My Planio: Faste påmindelser.",
           ),
-          screen_detail: detail(
-            "nKZEm3PBgohK8Jcz_my-planio-faste-paamindelser-2x-da.png",
-            "My Planio: Faste påmindelser, der gentager sig.",
-            724,
-            622,
-          ),
+          screen_extra: NO_SCREEN,
         },
       ],
     },

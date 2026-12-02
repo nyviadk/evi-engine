@@ -3,7 +3,7 @@ import { isFilled, type Content } from "@prismicio/client";
 import { EviRow } from "@/src/components/layout/EviRow";
 import { EviSection } from "@/src/components/layout/EviSection";
 import { EviSplit } from "@/src/components/layout/EviSplit";
-import { EviPhoneCallout } from "@/src/components/ui/EviPhoneCallout";
+import { EviPhoneCarousel } from "@/src/components/ui/EviPhoneCarousel";
 import { PlanioTimeline } from "@/src/components/planio/PlanioTimeline";
 import { MomentText } from "@/src/components/planio/parts/PlanioDayLayout";
 import { has_rich_text } from "@/src/lib/prismic/fields";
@@ -20,7 +20,7 @@ export type PlanioDayScreensLayoutProps = {
 
 /**
  * planio_day "screens": samme tidslinje som "default", men hvert tidspunkt
- * viser appen: hele skærmen dæmpet bagved og et udsnit af den foran.
+ * viser rigtige skærmbilleder fra appen i stedet for de byggede kort.
  */
 export function PlanioDayScreensLayout({
   slice,
@@ -61,10 +61,17 @@ export function PlanioDayScreensLayout({
               return (
                 <PlanioTimeline.Item key={i}>
                   {isFilled.image(step.screen) ? (
-                    <EviSplit preset="50-50" align="center">
+                    <EviSplit preset="60-40" align="center">
                       {text}
                       <PlanioTimeline.Aside>
-                        <EviPhoneCallout screen={step.screen} detail={step.screen_detail} />
+                        {/* Vokser jævnt med skærmen og højst til kolonnens bredde på desktop, så
+                            telefonerne ikke bliver større under teksten end ved siden af den. */}
+                        <EviPhoneCarousel
+                          fields={[step.screen, step.screen_extra]}
+                          layout="inset"
+                          mobileAlign="start"
+                          className="max-w-[min(28rem,calc(15rem+16vw))] @3xl/section:mx-auto"
+                        />
                       </PlanioTimeline.Aside>
                     </EviSplit>
                   ) : (
