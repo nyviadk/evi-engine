@@ -739,7 +739,7 @@
   }
 
   .evi-prose li + li {
-    margin-top: 0.25rem; /* 4px gap between items */
+    margin-top: 0.75rem;
   }
 
   /* Nested lists — tighter, no bottom margin */
