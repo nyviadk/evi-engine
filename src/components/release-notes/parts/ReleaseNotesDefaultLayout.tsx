@@ -86,7 +86,8 @@ export function ReleaseNotesDefaultLayout({
         <EviRow>
           <EviAccordion
             className={cn(
-              "w-full max-w-3xl [&_[open]>summary_h3]:text-xl [&_[open]>summary_h3]:font-bold md:[&_[open]>summary_h3]:text-2xl",
+              // Fast størrelse: titlen må ikke vokse, når versionen åbnes.
+              "w-full max-w-3xl [&_summary_h3]:text-lg md:[&_summary_h3]:text-xl",
               align === "center" && "mx-auto",
             )}
           >
