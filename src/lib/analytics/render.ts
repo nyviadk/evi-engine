@@ -2,7 +2,7 @@
 // React/Next-side). ALLE dynamiske værdier (stier, referrers) stammer fra
 // besøgendes input → escapes altid mod XSS.
 
-import { RANGES, RELAY_LABEL, STORE_CLICKS_SINCE, STORE_HOSTS, range_label, type NameCount, type StatsData } from "./types";
+import { QR_PAGE, QR_SCANS_SINCE, RANGES, RELAY_LABEL, STORE_CLICKS_SINCE, STORE_HOSTS, range_label, type NameCount, type StatsData } from "./types";
 import { render_chart, CHART_CSS, CHART_SCRIPT } from "./chart";
 
 const ESC: Record<string, string> = {
@@ -128,11 +128,11 @@ function store_section(data: StatsData): string {
     ? data.store_clicks
         .map((c) => {
           const who = c.visitors ? ` · ${fmt(c.visitors)} pers.` : "";
-          return `<li><span class="k">${esc(STORE_HOSTS[c.store] ?? c.store)} · fra ${flow_label(c.page, locales)}</span><span class="v">${fmt(c.count)}${who}</span></li>`;
+          return `<li><span class="k">${esc(STORE_HOSTS[c.store] ?? c.store)} ${c.page === QR_PAGE ? "· QR-kode" : `· fra ${flow_label(c.page, locales)}`}</span><span class="v">${fmt(c.count)}${who}</span></li>`;
         })
         .join("")
     : `<li class="empty">Ingen klik endnu.</li>`;
-  return `<section class="card"><h2>Klik på butiksknapper${total ? ` · ${fmt(total)}` : ""}</h2><p class="note">Klik på App Store og Google Play, talt fra ${esc(DATE.format(new Date(`${STORE_CLICKS_SINCE}T12:00:00Z`)))}. Scanninger af QR-koden kan ikke tælles.</p><ul>${items}</ul></section>`;
+  return `<section class="card"><h2>Klik på butiksknapper${total ? ` · ${fmt(total)}` : ""}</h2><p class="note">Klik på App Store og Google Play, talt fra ${esc(DATE.format(new Date(`${STORE_CLICKS_SINCE}T12:00:00Z`)))}, og scanninger af QR-koden fra ${esc(DATE.format(new Date(`${QR_SCANS_SINCE}T12:00:00Z`)))}.</p><ul>${items}</ul></section>`;
 }
 
 const TIME = new Intl.DateTimeFormat("da-DK", {

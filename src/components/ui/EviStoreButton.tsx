@@ -5,6 +5,8 @@ import { EviStack } from "@/src/components/layout/EviStack";
 import { EviButton } from "@/src/components/ui/EviButton";
 import { EviQrCode } from "@/src/components/ui/EviQrCode";
 import { has_link, is_link_filled } from "@/src/lib/prismic/links";
+import { get_evi_tenant } from "@/src/lib/prismic/context";
+import { qr_url } from "@/src/lib/analytics/qr";
 
 // Butikkernes officielle badges (Apple: toolbox.marketingtools.apple.com,
 // Google: play.google.com/intl/…/badges, beskåret til den synlige badge).
@@ -38,6 +40,15 @@ function find_store(link: LinkField): Store | null {
   } catch {
     return null;
   }
+}
+
+// Koden går via sitets eget domæne, så scanningen kan tælles (se analytics/qr).
+// Lokalt og i previews uden rigtigt domæne bruges butikslinket direkte.
+async function StoreQr({ url }: { url: string }): Promise<React.ReactElement> {
+  const base = await get_evi_tenant();
+  const host = base?.hostname;
+  const value = host && !host.startsWith("localhost") ? qr_url(host, url) : url;
+  return <EviQrCode value={value} className="hidden size-28 md:block" />;
 }
 
 function badge_lang(lang?: string): "da" | "en" {
@@ -98,7 +109,7 @@ export function EviStoreButton({
           className="block"
         />
       </PrismicNextLink>
-      {qr && url && <EviQrCode value={url} className="hidden size-28 md:block" />}
+      {qr && url && <StoreQr url={url} />}
     </EviStack>
   );
 }

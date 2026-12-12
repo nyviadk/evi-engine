@@ -30,7 +30,12 @@ export type HeaderClassicLayoutProps = {
   /** Venstre zone: brandet, fx BrandLink. */
   brand: React.ReactNode;
   /** Felterne, alle classic-headere har. */
-  primary: { cta_link: LinkField; nav_groups: readonly NavGroupItem[] };
+  primary: {
+    cta_link: LinkField;
+    cta_ios_link?: LinkField;
+    cta_android_link?: LinkField;
+    nav_groups: readonly NavGroupItem[];
+  };
   context: EviHeaderSliceContext;
   /** Headerens tema. @default "light" */
   theme?: string;
@@ -99,7 +104,12 @@ export function HeaderClassicLayout({
           />
         )}
         {has_cta && (
-          <HeaderCTAButton link={primary.cta_link} linkResolver={linkResolver} />
+          <HeaderCTAButton
+            link={primary.cta_link}
+            iosLink={primary.cta_ios_link}
+            androidLink={primary.cta_android_link}
+            linkResolver={linkResolver}
+          />
         )}
       </div>
 
@@ -123,6 +133,8 @@ export function HeaderClassicLayout({
             {has_cta && (
               <HeaderCTAButton
                 link={primary.cta_link}
+                iosLink={primary.cta_ios_link}
+                androidLink={primary.cta_android_link}
                 linkResolver={linkResolver}
                 // eslint-disable-next-line evi/no-raw-layout-classes -- fuld-bredde CTA i drawer-footer (mt-auto); flex/justify-center centrerer knap-labelen — knap-styling, ikke et layout-container
                 className="mt-auto flex w-full justify-center"

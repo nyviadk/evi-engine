@@ -42,6 +42,10 @@ export const STORE_HOSTS: Record<string, string> = {
 export const EVENT_KIND = "event";
 /** Første dag med butiksklik (deployet 2. dec. 2026); kortet nævner datoen. */
 export const STORE_CLICKS_SINCE = "2026-12-02";
+/** Sti på en QR-scanning: koden kender ikke siden, den stod på. */
+export const QR_PAGE = "qr";
+/** Første dag med talte QR-scanninger. */
+export const QR_SCANS_SINCE = "2026-12-12";
 
 export type StoreClick = { store: string; page: string; count: number; visitors: number };
 

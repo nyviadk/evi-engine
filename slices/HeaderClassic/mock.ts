@@ -97,6 +97,10 @@ export const mock: Record<string, Content.HeaderClassicSlice> = {
         url: "#",
         text: "Book bord",
       } as Content.HeaderClassicSliceDefaultPrimary["cta_link"],
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      cta_ios_link: { link_type: "Any" } as Content.HeaderClassicSliceDefaultPrimary["cta_ios_link"],
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      cta_android_link: { link_type: "Any" } as Content.HeaderClassicSliceDefaultPrimary["cta_android_link"],
     },
   },
 };

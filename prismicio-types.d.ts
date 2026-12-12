@@ -2567,6 +2567,26 @@ export interface HeaderClassicSliceDefaultPrimary {
 	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
 	 */
 	nav_groups: prismic.GroupField<Simplify<HeaderClassicSliceDefaultPrimaryNavGroupsItem>>;
+	
+	/**
+	 * Knap på iPhone (link til App Store, valgfri) field in *HeaderClassic → Default → Primary*
+	 *
+	 * - **Field Type**: Link
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: header_classic.default.primary.cta_ios_link
+	 * - **Documentation**: https://prismic.io/docs/fields/link
+	 */
+	cta_ios_link: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
+	
+	/**
+	 * Knap på Android (link til Google Play, valgfri) field in *HeaderClassic → Default → Primary*
+	 *
+	 * - **Field Type**: Link
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: header_classic.default.primary.cta_android_link
+	 * - **Documentation**: https://prismic.io/docs/fields/link
+	 */
+	cta_android_link: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
 }
 
 /**
@@ -5323,6 +5343,26 @@ export interface PlanioHeaderSliceDefaultPrimary {
 	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
 	 */
 	nav_groups: prismic.GroupField<Simplify<PlanioHeaderSliceDefaultPrimaryNavGroupsItem>>;
+	
+	/**
+	 * Knap på iPhone (link til App Store, valgfri) field in *PlanioHeader → Default → Primary*
+	 *
+	 * - **Field Type**: Link
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: planio_header.default.primary.cta_ios_link
+	 * - **Documentation**: https://prismic.io/docs/fields/link
+	 */
+	cta_ios_link: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
+	
+	/**
+	 * Knap på Android (link til Google Play, valgfri) field in *PlanioHeader → Default → Primary*
+	 *
+	 * - **Field Type**: Link
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: planio_header.default.primary.cta_android_link
+	 * - **Documentation**: https://prismic.io/docs/fields/link
+	 */
+	cta_android_link: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
 }
 
 /**

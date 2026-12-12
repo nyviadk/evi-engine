@@ -13,6 +13,7 @@ import {
 import { redirect_key } from "./src/lib/utils/redirect-key";
 import { is_staging_domain } from "./src/lib/seo/domains";
 import { handle_indexnow_key } from "./src/lib/seo/indexnow";
+import { handle_qr, is_qr_path } from "./src/lib/analytics/qr";
 
 export const runtime = "experimental-edge";
 
@@ -231,6 +232,10 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   );
   if (canonical) return canonical;
   if (!tenant) return create_response_with_hsts(NextResponse.next());
+
+  if (is_qr_path(pathname)) {
+    return create_response_with_hsts(await handle_qr(request, tenant.repo, hostname));
+  }
 
   // .txt går gennem middleware (se matcher) kun for IndexNow-nøglefilen.
   if (pathname.toLowerCase().endsWith(".txt")) {

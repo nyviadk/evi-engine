@@ -45,6 +45,10 @@ export const mock: Record<string, Content.PlanioHeaderSlice> = {
     primary: {
       icon: ICON,
       cta_link: webLink<Primary["cta_link"]>("Hent appen"),
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      cta_ios_link: { link_type: "Any" } as Primary["cta_ios_link"],
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      cta_android_link: { link_type: "Any" } as Primary["cta_android_link"],
       nav_groups: [
         menu("Sådan virker det"),
         menu("Funktioner"),

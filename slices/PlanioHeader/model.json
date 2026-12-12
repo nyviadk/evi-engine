@@ -41,6 +41,22 @@
             "label": "Menupunkter"
           },
           "type": "Group"
+        },
+        "cta_ios_link": {
+          "config": {
+            "allowTargetBlank": true,
+            "label": "Knap på iPhone (link til App Store, valgfri)",
+            "select": "web"
+          },
+          "type": "Link"
+        },
+        "cta_android_link": {
+          "config": {
+            "allowTargetBlank": true,
+            "label": "Knap på Android (link til Google Play, valgfri)",
+            "select": "web"
+          },
+          "type": "Link"
         }
       },
       "version": ""
