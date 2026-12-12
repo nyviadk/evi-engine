@@ -1,0 +1,115 @@
+{
+  "id": "planio_get_started",
+  "name": "PlanioGetStarted",
+  "type": "SharedSlice",
+  "variations": [
+    {
+      "description": "Default",
+      "docURL": "",
+      "id": "default",
+      "imageUrl": "https://images.prismic.io/evi-engine/shared-slices/planio_get_started/default/94697d372fc699a58fdb74010bd3b1aee45e20b9.png?auto=compress%2Cformat",
+      "name": "Default",
+      "primary": {
+        "heading": {
+          "config": {
+            "label": "Overskrift",
+            "placeholder": "Fx Fra download til din første dag",
+            "single": "heading2,strong,em"
+          },
+          "type": "StructuredText"
+        },
+        "body": {
+          "config": {
+            "label": "Tekst",
+            "placeholder": "Kort tekst under overskriften",
+            "single": "paragraph,strong,em,hyperlink"
+          },
+          "type": "StructuredText"
+        },
+        "steps": {
+          "config": {
+            "fields": {
+              "title": {
+                "config": {
+                  "label": "Titel",
+                  "placeholder": "Fx Hent appen",
+                  "single": "heading3,strong,em"
+                },
+                "type": "StructuredText"
+              },
+              "body": {
+                "config": {
+                  "label": "Tekst",
+                  "placeholder": "Kort tekst om trinnet",
+                  "single": "paragraph,strong,em,hyperlink"
+                },
+                "type": "StructuredText"
+              }
+            },
+            "label": "Trin"
+          },
+          "type": "Group"
+        },
+        "cta_link": {
+          "config": {
+            "allowTargetBlank": true,
+            "label": "App Store-link (i trin 1)",
+            "select": "web"
+          },
+          "type": "Link"
+        },
+        "cta_link_secondary": {
+          "config": {
+            "allowTargetBlank": true,
+            "label": "Google Play-link (i trin 1)",
+            "select": "web"
+          },
+          "type": "Link"
+        },
+        "show_qr": {
+          "config": {
+            "label": "Vis QR-koder på computer"
+          },
+          "type": "Boolean"
+        },
+        "screen": {
+          "config": {
+            "constraint": {
+              "height": 1792,
+              "width": 828
+            },
+            "label": "Skærmbillede"
+          },
+          "type": "Image"
+        },
+        "screen_extra": {
+          "config": {
+            "constraint": {
+              "height": 1792,
+              "width": 828
+            },
+            "label": "Ekstra skærmbillede (lille)"
+          },
+          "type": "Image"
+        },
+        "background_theme": {
+          "config": {
+            "default_value": "Primær blød",
+            "label": "Baggrundstema",
+            "options": [
+              "Lys",
+              "Mørk",
+              "Primær",
+              "Sekundær",
+              "Mørk blød",
+              "Primær blød",
+              "Sekundær blød"
+            ]
+          },
+          "type": "Select"
+        }
+      },
+      "version": ""
+    }
+  ]
+}

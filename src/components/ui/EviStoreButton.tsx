@@ -3,8 +3,9 @@ import { PrismicNextLink } from "@prismicio/next";
 
 import { EviStack } from "@/src/components/layout/EviStack";
 import { EviButton } from "@/src/components/ui/EviButton";
+import { cn } from "@/src/lib/utils/cn";
 import { EviQrCode } from "@/src/components/ui/EviQrCode";
-import { has_link, is_link_filled } from "@/src/lib/prismic/links";
+import { is_link_filled } from "@/src/lib/prismic/links";
 import { get_evi_tenant } from "@/src/lib/prismic/context";
 import { qr_url } from "@/src/lib/analytics/qr";
 
@@ -44,24 +45,33 @@ function find_store(link: LinkField): Store | null {
 
 // Koden går via sitets eget domæne, så scanningen kan tælles (se analytics/qr).
 // Lokalt og i previews uden rigtigt domæne bruges butikslinket direkte.
-async function StoreQr({ url }: { url: string }): Promise<React.ReactElement> {
+async function StoreQr({ url, className }: { url: string; className: string }): Promise<React.ReactElement> {
   const base = await get_evi_tenant();
   const host = base?.hostname;
   const value = host && !host.startsWith("localhost") ? qr_url(host, url) : url;
-  return <EviQrCode value={value} className="hidden size-28 md:block" />;
+  return <EviQrCode value={value} className={className} />;
+}
+
+/** Et butikslink er nok i sig selv (badgen er teksten); andre links skal have tekst. */
+function is_usable(link: LinkField): boolean {
+  return is_link_filled(link) || find_store(link) !== null;
 }
 
 function badge_lang(lang?: string): "da" | "en" {
   return !lang || lang.startsWith("da") ? "da" : "en";
 }
 
+type QrPlacement = "below" | "beside";
+
 export type EviStoreButtonProps = {
   field: LinkField;
   linkResolver: LinkResolverFunction;
   /** Sidens locale; vælger dansk eller engelsk badge. @default dansk */
   lang?: string;
-  /** Vis en QR-kode til linket under badgen fra md (til at scanne fra computeren). */
+  /** Vis en QR-kode til linket fra md (til at scanne fra computeren). */
   qr?: boolean;
+  /** "below": stor kode under badgen. "beside": lille kode til venstre, samlet på et lyst kort. @default "below" */
+  qrPlacement?: QrPlacement;
   /** Kun for links, der ikke er en app-butik. @default "solid" */
   appearance?: "solid" | "outline";
 };
@@ -75,12 +85,12 @@ export function EviStoreButton({
   linkResolver,
   lang,
   qr = false,
+  qrPlacement = "below",
   appearance = "solid",
 }: EviStoreButtonProps): React.ReactElement | null {
-  if (!is_link_filled(field)) return null;
-
   const store = find_store(field);
   if (!store) {
+    if (!is_link_filled(field)) return null;
     return (
       <EviButton
         asChild
@@ -97,8 +107,8 @@ export function EviStoreButton({
   const width = Math.round(BADGE_HEIGHT * store.ratio[l]);
   const url = "url" in field && field.url ? field.url : null;
 
-  return (
-    <EviStack gap="md" align="center">
+  const qr_url_value = qr ? url : null;
+  const badge = (
       <PrismicNextLink field={field} linkResolver={linkResolver} className="rounded-evi">
         {/* eslint-disable-next-line @next/next/no-img-element -- officiel badge-grafik fra public/; next/image ville omkode Googles PNG */}
         <img
@@ -109,7 +119,27 @@ export function EviStoreButton({
           className="block"
         />
       </PrismicNextLink>
-      {qr && url && <StoreQr url={url} />}
+  );
+
+  if (qrPlacement === "beside") {
+    return (
+      <EviStack
+        direction="row"
+        align="center"
+        gap="sm"
+        // Kortet samler kode og badge på computeren; på telefonen er der kun badgen.
+        className={cn(qr_url_value && "md:rounded-evi md:bg-evi-light md:p-2 md:pe-3.5 md:text-evi-text-on-light")}
+      >
+        {qr_url_value && <StoreQr url={qr_url_value} className="hidden size-17 shrink-0 md:block" />}
+        {badge}
+      </EviStack>
+    );
+  }
+
+  return (
+    <EviStack gap="md" align="center">
+      {badge}
+      {qr_url_value && <StoreQr url={qr_url_value} className="hidden size-28 md:block" />}
     </EviStack>
   );
 }
@@ -120,6 +150,9 @@ export type EviStoreButtonsProps = {
   linkResolver: LinkResolverFunction;
   lang?: string;
   qr?: boolean;
+  qrPlacement?: QrPlacement;
+  /** @default "center" */
+  justify?: "start" | "center";
 };
 
 /**
@@ -132,21 +165,24 @@ export function EviStoreButtons({
   linkResolver,
   lang,
   qr,
+  qrPlacement,
+  justify = "center",
 }: EviStoreButtonsProps): React.ReactElement | null {
-  if (!has_link(primary, secondary)) return null;
+  if (!is_usable(primary) && !is_usable(secondary)) return null;
 
   const app_store_first = find_store(secondary)?.host === "apps.apple.com";
   const [first, second] = app_store_first ? [secondary, primary] : [primary, secondary];
 
   // gap="md" (16px) ≥ butikkernes krav om fri luft på ¼ af badgens højde.
   return (
-    <EviStack direction="row" wrap justify="center" align="start" gap="md">
-      <EviStoreButton field={first} linkResolver={linkResolver} lang={lang} qr={qr} />
+    <EviStack direction="row" wrap justify={justify} align="start" gap="md">
+      <EviStoreButton field={first} linkResolver={linkResolver} lang={lang} qr={qr} qrPlacement={qrPlacement} />
       <EviStoreButton
         field={second}
         linkResolver={linkResolver}
         lang={lang}
         qr={qr}
+        qrPlacement={qrPlacement}
         appearance="outline"
       />
     </EviStack>

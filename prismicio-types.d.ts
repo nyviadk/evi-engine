@@ -367,7 +367,7 @@ interface NavigationDocumentData {
  */
 export type NavigationDocument<Lang extends string = string> = prismic.PrismicDocumentWithoutUID<Simplify<NavigationDocumentData>, "navigation", Lang>;
 
-type PageDocumentDataSlicesSlice = HeroSlice | FeaturesSlice | FaqSlice | HighlightsSlice | PhoneMockupSlice | TestimonialsSlice | TextWithImagesSlice | CaseStudiesSlice | PricesSlice | GallerySlice | MapsSlice | ProfileSlice | TextContentSlice | LogosSlice | PlanioHeroSlice | PlanioDaySlice | PlanioCustomizeSlice | PlanioRoadmapSlice | CallToActionSlice | PlanioAboutSlice | ReleaseNotesSlice | FeedSlice | VideoSlice
+type PageDocumentDataSlicesSlice = HeroSlice | FeaturesSlice | FaqSlice | HighlightsSlice | PhoneMockupSlice | TestimonialsSlice | TextWithImagesSlice | CaseStudiesSlice | PricesSlice | GallerySlice | MapsSlice | ProfileSlice | TextContentSlice | LogosSlice | PlanioHeroSlice | PlanioDaySlice | PlanioCustomizeSlice | PlanioRoadmapSlice | CallToActionSlice | PlanioAboutSlice | ReleaseNotesSlice | FeedSlice | VideoSlice | PlanioGetStartedSlice
 
 /**
  * Content for Side documents
@@ -5296,6 +5296,150 @@ type PlanioDaySliceVariation = PlanioDaySliceDefault | PlanioDaySliceScreens
 export type PlanioDaySlice = prismic.SharedSlice<"planio_day", PlanioDaySliceVariation>;
 
 /**
+ * Item in *PlanioGetStarted → Default → Primary → Trin*
+ */
+export interface PlanioGetStartedSliceDefaultPrimaryStepsItem {
+	/**
+	 * Titel field in *PlanioGetStarted → Default → Primary → Trin*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Fx Hent appen
+	 * - **API ID Path**: planio_get_started.default.primary.steps[].title
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	title: prismic.RichTextField;
+	
+	/**
+	 * Tekst field in *PlanioGetStarted → Default → Primary → Trin*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Kort tekst om trinnet
+	 * - **API ID Path**: planio_get_started.default.primary.steps[].body
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	body: prismic.RichTextField;
+}
+
+/**
+ * Primary content in *PlanioGetStarted → Default → Primary*
+ */
+export interface PlanioGetStartedSliceDefaultPrimary {
+	/**
+	 * Overskrift field in *PlanioGetStarted → Default → Primary*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Fx Fra download til din første dag
+	 * - **API ID Path**: planio_get_started.default.primary.heading
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	heading: prismic.RichTextField;
+	
+	/**
+	 * Tekst field in *PlanioGetStarted → Default → Primary*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Kort tekst under overskriften
+	 * - **API ID Path**: planio_get_started.default.primary.body
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	body: prismic.RichTextField;
+	
+	/**
+	 * Trin field in *PlanioGetStarted → Default → Primary*
+	 *
+	 * - **Field Type**: Group
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: planio_get_started.default.primary.steps[]
+	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
+	 */
+	steps: prismic.GroupField<Simplify<PlanioGetStartedSliceDefaultPrimaryStepsItem>>;
+	
+	/**
+	 * App Store-link (i trin 1) field in *PlanioGetStarted → Default → Primary*
+	 *
+	 * - **Field Type**: Link
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: planio_get_started.default.primary.cta_link
+	 * - **Documentation**: https://prismic.io/docs/fields/link
+	 */
+	cta_link: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
+	
+	/**
+	 * Google Play-link (i trin 1) field in *PlanioGetStarted → Default → Primary*
+	 *
+	 * - **Field Type**: Link
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: planio_get_started.default.primary.cta_link_secondary
+	 * - **Documentation**: https://prismic.io/docs/fields/link
+	 */
+	cta_link_secondary: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
+	
+	/**
+	 * Vis QR-koder på computer field in *PlanioGetStarted → Default → Primary*
+	 *
+	 * - **Field Type**: Boolean
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: planio_get_started.default.primary.show_qr
+	 * - **Documentation**: https://prismic.io/docs/fields/boolean
+	 */
+	show_qr: prismic.BooleanField;
+	
+	/**
+	 * Skærmbillede field in *PlanioGetStarted → Default → Primary*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: planio_get_started.default.primary.screen
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	screen: prismic.ImageField<never>;
+	
+	/**
+	 * Ekstra skærmbillede (lille) field in *PlanioGetStarted → Default → Primary*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: planio_get_started.default.primary.screen_extra
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	screen_extra: prismic.ImageField<never>;
+	
+	/**
+	 * Baggrundstema field in *PlanioGetStarted → Default → Primary*
+	 *
+	 * - **Field Type**: Select
+	 * - **Placeholder**: *None*
+	 * - **Default Value**: Primær blød
+	 * - **API ID Path**: planio_get_started.default.primary.background_theme
+	 * - **Documentation**: https://prismic.io/docs/fields/select
+	 */
+	background_theme: prismic.SelectField<"Lys" | "Mørk" | "Primær" | "Sekundær" | "Mørk blød" | "Primær blød" | "Sekundær blød", "filled">;
+}
+
+/**
+ * Default variation for PlanioGetStarted Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: Default
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type PlanioGetStartedSliceDefault = prismic.SharedSliceVariation<"default", Simplify<PlanioGetStartedSliceDefaultPrimary>, never>;
+
+/**
+ * Slice variation for *PlanioGetStarted*
+ */
+type PlanioGetStartedSliceVariation = PlanioGetStartedSliceDefault
+
+/**
+ * PlanioGetStarted Shared Slice
+ *
+ * - **API ID**: `planio_get_started`
+ * - **Description**: *None*
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type PlanioGetStartedSlice = prismic.SharedSlice<"planio_get_started", PlanioGetStartedSliceVariation>;
+
+/**
  * Item in *PlanioHeader → Default → Primary → Menupunkter*
  */
 export interface PlanioHeaderSliceDefaultPrimaryNavGroupsItem {
@@ -7222,6 +7366,11 @@ declare module "@prismicio/client" {
 			PlanioDaySliceVariation,
 			PlanioDaySliceDefault,
 			PlanioDaySliceScreens,
+			PlanioGetStartedSlice,
+			PlanioGetStartedSliceDefaultPrimaryStepsItem,
+			PlanioGetStartedSliceDefaultPrimary,
+			PlanioGetStartedSliceVariation,
+			PlanioGetStartedSliceDefault,
 			PlanioHeaderSlice,
 			PlanioHeaderSliceDefaultPrimaryNavGroupsItem,
 			PlanioHeaderSliceDefaultPrimary,

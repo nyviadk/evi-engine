@@ -17,6 +17,7 @@ import PhoneMockup from "./PhoneMockup";
 import PlanioAbout from "./PlanioAbout";
 import PlanioCustomize from "./PlanioCustomize";
 import PlanioDay from "./PlanioDay";
+import PlanioGetStarted from "./PlanioGetStarted";
 import PlanioHeader from "./PlanioHeader";
 import PlanioHero from "./PlanioHero";
 import PlanioRoadmap from "./PlanioRoadmap";
@@ -46,6 +47,7 @@ export const components = {
 	planio_about: PlanioAbout,
 	planio_customize: PlanioCustomize,
 	planio_day: PlanioDay,
+	planio_get_started: PlanioGetStarted,
 	planio_header: PlanioHeader,
 	planio_hero: PlanioHero,
 	planio_roadmap: PlanioRoadmap,
