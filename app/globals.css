@@ -1391,6 +1391,25 @@
   }
 }
 
+/* ── Hero-top ──
+   En hero på headerens flade flyder sammen med den, så headerens egen luft
+   adskiller: lille top. På en anden flade starter et nyt bånd: fuld top
+   (EviSection). utilities-laget, så reglen vinder over pt-24. */
+@layer utilities {
+  :root:has(header[data-theme="light"]) [data-hero="hug"][data-theme="light"],
+  :root:has(header[data-theme="dark"]) [data-hero="hug"][data-theme="dark"],
+  :root:has(header[data-theme="primary"]) [data-hero="hug"][data-theme="primary"],
+  :root:has(header[data-theme="secondary"]) [data-hero="hug"][data-theme="secondary"],
+  :root:has(header[data-theme="dark-soft"]) [data-hero="hug"][data-theme="dark-soft"],
+  :root:has(header[data-theme="primary-soft"]) [data-hero="hug"][data-theme="primary-soft"],
+  :root:has(header[data-theme="secondary-soft"]) [data-hero="hug"][data-theme="secondary-soft"] {
+    padding-top: calc(var(--spacing) * 8);
+    @media (width >= 48rem) {
+      padding-top: calc(var(--spacing) * 12);
+    }
+  }
+}
+
 /* ── Respekt for brugere med bevægelses-sensitivitet ──
    WCAG 2.3.3. Slukker animationer og transitions globalt for brugere
    der har "reducer bevægelse" slået til i OS-indstillingerne. */

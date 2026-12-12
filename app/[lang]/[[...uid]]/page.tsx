@@ -132,6 +132,10 @@ export default async function Page(props: {
 
   return (
     <>
+      {/* Next scroller kun til toppen ved sideskift, hvis sidens første element
+          er uden for skærmen. Siden starter under headeren, så en side scrollet
+          mindre end headerens højde blev stående. Markøren ligger helt øverst. */}
+      <span aria-hidden className="pointer-events-none absolute top-0 size-px" />
       {schemaGraph && (
         <script
           type="application/ld+json"
