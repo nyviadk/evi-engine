@@ -13,6 +13,30 @@ export const context: EviPageSliceContext = {
 };
 export const previewWrapperClassName = "block w-full";
 
+type AppPrimary = Content.HeroSliceAppPrimary;
+
+// Eksempel-links (ikke en rigtig app); butikkens host giver den officielle badge.
+const app_store: AppPrimary["cta_link"] = {
+  link_type: "Web",
+  url: "https://apps.apple.com/dk/app/id0000000000",
+};
+const google_play: AppPrimary["cta_link_secondary"] = {
+  link_type: "Web",
+  url: "https://play.google.com/store/apps/details?id=example.kaffemolle",
+};
+
+/** Kaffebillede beskåret til et telefon-skærmformat (samme fotos som split/cover). */
+function app_screen(id: string, photo: string): AppPrimary["screen"] {
+  return {
+    id,
+    url: `https://images.unsplash.com/${photo}?fit=crop&w=828&h=1792`,
+    alt: "",
+    copyright: null,
+    dimensions: { width: 828, height: 1792 },
+    edit: { x: 0, y: 0, zoom: 1, background: "transparent" },
+  };
+}
+
 export const mock: Record<string, Content.HeroSlice> = {
   centered: {
     id: "mock-hero-centered",
@@ -221,6 +245,46 @@ export const mock: Record<string, Content.HeroSlice> = {
       } as Content.HeroSliceCoverPrimary["image_mobile"],
       content_align: "Venstre",
       overlay_color: "Mørk",
+    },
+  },
+  app: {
+    id: "mock-hero-app",
+    slice_type: "hero",
+    slice_label: null,
+    variation: "app",
+    version: "scaffold",
+    items: [],
+    primary: {
+      heading: [
+        { type: "heading1", text: "Hent Kaffemølle-appen", spans: [], direction: "ltr" },
+      ],
+      body: [
+        {
+          type: "paragraph",
+          text: "Bestil din kaffe, før du står i døren. Den er klar, når du kommer.",
+          spans: [],
+          direction: "ltr",
+        },
+      ],
+      cta_link: app_store,
+      cta_link_secondary: google_play,
+      show_qr: true,
+      qr_note: [
+        {
+          type: "paragraph",
+          text: "På computeren? Scan koden med din telefon.",
+          spans: [],
+          direction: "ltr",
+        },
+      ],
+      facts: [
+        { type: "list-item", text: "Gratis", spans: [], direction: "ltr" },
+        { type: "list-item", text: "Stempelkort i appen", spans: [], direction: "ltr" },
+        { type: "list-item", text: "iPhone og Android", spans: [], direction: "ltr" },
+      ],
+      screen: app_screen("mock-hero-app-screen", "photo-1495474472287-4d71bcdd2085"),
+      screen_extra: app_screen("mock-hero-app-extra", "photo-1529892485617-25f63cd7b1e9"),
+      background_theme: "Primær blød",
     },
   },
 };

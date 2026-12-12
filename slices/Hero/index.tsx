@@ -43,6 +43,12 @@ export default async function Hero({
       );
       return <HeroCoverLayout slice={slice} index={index} context={context} />;
     }
+    case "app": {
+      const { HeroAppLayout } = await import(
+        "@/src/components/hero/parts/HeroAppLayout"
+      );
+      return <HeroAppLayout slice={slice} index={index} context={context} />;
+    }
     default:
       return null;
   }

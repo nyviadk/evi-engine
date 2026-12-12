@@ -397,6 +397,106 @@
         }
       },
       "version": ""
+    },
+    {
+      "description": "App",
+      "docURL": "",
+      "id": "app",
+      "imageUrl": "https://images.prismic.io/evi-engine/shared-slices/hero/app/2e96ff630c49cd88db74f2582a860aa9e39ebbd6.png?auto=compress%2Cformat",
+      "name": "App",
+      "primary": {
+        "heading": {
+          "config": {
+            "label": "Overskrift",
+            "placeholder": "Sidens primære overskrift (h1)",
+            "single": "heading1,strong,em"
+          },
+          "type": "StructuredText"
+        },
+        "body": {
+          "config": {
+            "label": "Beskrivelse",
+            "placeholder": "Kort tekst under overskriften",
+            "single": "paragraph,strong,em,hyperlink"
+          },
+          "type": "StructuredText"
+        },
+        "cta_link": {
+          "config": {
+            "allowTargetBlank": true,
+            "label": "App Store-link",
+            "select": "web"
+          },
+          "type": "Link"
+        },
+        "cta_link_secondary": {
+          "config": {
+            "allowTargetBlank": true,
+            "label": "Google Play-link",
+            "select": "web"
+          },
+          "type": "Link"
+        },
+        "show_qr": {
+          "config": {
+            "label": "Vis QR-koder på computer"
+          },
+          "type": "Boolean"
+        },
+        "qr_note": {
+          "config": {
+            "label": "Tekst ved QR-koderne",
+            "placeholder": "Fx På computeren? Scan koden med din telefon.",
+            "single": "paragraph,strong,em"
+          },
+          "type": "StructuredText"
+        },
+        "facts": {
+          "config": {
+            "label": "Fakta (punktliste)",
+            "multi": "list-item,strong,em",
+            "placeholder": "Fx Gratis og uden reklamer"
+          },
+          "type": "StructuredText"
+        },
+        "screen": {
+          "config": {
+            "constraint": {
+              "height": 1792,
+              "width": 828
+            },
+            "label": "Skærmbillede"
+          },
+          "type": "Image"
+        },
+        "screen_extra": {
+          "config": {
+            "constraint": {
+              "height": 1792,
+              "width": 828
+            },
+            "label": "Ekstra skærmbillede (lille)"
+          },
+          "type": "Image"
+        },
+        "background_theme": {
+          "config": {
+            "default_value": "Primær blød",
+            "label": "Baggrundstema",
+            "options": [
+              "Lys",
+              "Mørk",
+              "Primær",
+              "Sekundær",
+              "Mørk blød",
+              "Primær blød",
+              "Sekundær blød"
+            ]
+          },
+          "type": "Select"
+        }
+      },
+      "version": ""
     }
   ]
 }

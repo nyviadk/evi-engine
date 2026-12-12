@@ -17,6 +17,8 @@ export type EviIconListItem = {
 export type EviIconListProps = {
   items: readonly EviIconListItem[];
   linkResolver: LinkResolverFunction;
+  /** "row": punkterne efter hinanden og folder, fx korte fakta. @default "column" */
+  direction?: "column" | "row";
   className?: string;
 };
 
@@ -27,13 +29,21 @@ export type EviIconListProps = {
 export function EviIconList({
   items,
   linkResolver,
+  direction = "column",
   className,
 }: EviIconListProps): React.ReactElement | null {
   const filled = items.filter((it) => isFilled.richText(it.text));
   if (filled.length === 0) return null;
 
   return (
-    <ul data-slot="evi-icon-list" className={cn("grid gap-3", className)}>
+    <ul
+      data-slot="evi-icon-list"
+      data-direction={direction}
+      className={cn(
+        direction === "row" ? "flex flex-wrap gap-x-6 gap-y-3" : "grid gap-3",
+        className,
+      )}
+    >
       {filled.map((it, i) => (
         <li key={i} className="flex items-start gap-3">
           {isFilled.keyText(it.icon) && (

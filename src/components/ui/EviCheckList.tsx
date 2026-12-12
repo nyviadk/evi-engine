@@ -19,6 +19,8 @@ export type EviCheckListProps = {
    */
   icon?: string | null;
   linkResolver: LinkResolverFunction;
+  /** Se EviIconList. @default "column" */
+  direction?: "column" | "row";
   className?: string;
 };
 
@@ -31,6 +33,7 @@ export function EviCheckList({
   field,
   icon,
   linkResolver,
+  direction,
   className,
 }: EviCheckListProps): React.ReactElement | null {
   if (!isFilled.richText(field)) return null;
@@ -46,7 +49,8 @@ export function EviCheckList({
     <EviIconList
       items={items}
       linkResolver={linkResolver}
-      className={cn("gap-2", className)}
+      direction={direction}
+      className={cn(direction === "row" ? "gap-y-2" : "gap-2", className)}
     />
   );
 }

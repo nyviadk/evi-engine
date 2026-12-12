@@ -3031,9 +3031,124 @@ export interface HeroSliceCoverPrimary {
 export type HeroSliceCover = prismic.SharedSliceVariation<"cover", Simplify<HeroSliceCoverPrimary>, never>;
 
 /**
+ * Primary content in *Hero → App → Primary*
+ */
+export interface HeroSliceAppPrimary {
+	/**
+	 * Overskrift field in *Hero → App → Primary*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Sidens primære overskrift (h1)
+	 * - **API ID Path**: hero.app.primary.heading
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	heading: prismic.RichTextField;
+	
+	/**
+	 * Beskrivelse field in *Hero → App → Primary*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Kort tekst under overskriften
+	 * - **API ID Path**: hero.app.primary.body
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	body: prismic.RichTextField;
+	
+	/**
+	 * App Store-link field in *Hero → App → Primary*
+	 *
+	 * - **Field Type**: Link
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: hero.app.primary.cta_link
+	 * - **Documentation**: https://prismic.io/docs/fields/link
+	 */
+	cta_link: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
+	
+	/**
+	 * Google Play-link field in *Hero → App → Primary*
+	 *
+	 * - **Field Type**: Link
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: hero.app.primary.cta_link_secondary
+	 * - **Documentation**: https://prismic.io/docs/fields/link
+	 */
+	cta_link_secondary: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
+	
+	/**
+	 * Vis QR-koder på computer field in *Hero → App → Primary*
+	 *
+	 * - **Field Type**: Boolean
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: hero.app.primary.show_qr
+	 * - **Documentation**: https://prismic.io/docs/fields/boolean
+	 */
+	show_qr: prismic.BooleanField;
+	
+	/**
+	 * Tekst ved QR-koderne field in *Hero → App → Primary*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Fx På computeren? Scan koden med din telefon.
+	 * - **API ID Path**: hero.app.primary.qr_note
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	qr_note: prismic.RichTextField;
+	
+	/**
+	 * Fakta (punktliste) field in *Hero → App → Primary*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Fx Gratis og uden reklamer
+	 * - **API ID Path**: hero.app.primary.facts
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	facts: prismic.RichTextField;
+	
+	/**
+	 * Skærmbillede field in *Hero → App → Primary*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: hero.app.primary.screen
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	screen: prismic.ImageField<never>;
+	
+	/**
+	 * Ekstra skærmbillede (lille) field in *Hero → App → Primary*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: hero.app.primary.screen_extra
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	screen_extra: prismic.ImageField<never>;
+	
+	/**
+	 * Baggrundstema field in *Hero → App → Primary*
+	 *
+	 * - **Field Type**: Select
+	 * - **Placeholder**: *None*
+	 * - **Default Value**: Primær blød
+	 * - **API ID Path**: hero.app.primary.background_theme
+	 * - **Documentation**: https://prismic.io/docs/fields/select
+	 */
+	background_theme: prismic.SelectField<"Lys" | "Mørk" | "Primær" | "Sekundær" | "Mørk blød" | "Primær blød" | "Sekundær blød", "filled">;
+}
+
+/**
+ * App variation for Hero Slice
+ *
+ * - **API ID**: `app`
+ * - **Description**: App
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type HeroSliceApp = prismic.SharedSliceVariation<"app", Simplify<HeroSliceAppPrimary>, never>;
+
+/**
  * Slice variation for *Hero*
  */
-type HeroSliceVariation = HeroSliceCentered | HeroSliceSplit | HeroSliceAbout | HeroSliceCover
+type HeroSliceVariation = HeroSliceCentered | HeroSliceSplit | HeroSliceAbout | HeroSliceCover | HeroSliceApp
 
 /**
  * Hero Shared Slice
@@ -7312,11 +7427,13 @@ declare module "@prismicio/client" {
 			HeroSliceSplitPrimary,
 			HeroSliceAboutPrimary,
 			HeroSliceCoverPrimary,
+			HeroSliceAppPrimary,
 			HeroSliceVariation,
 			HeroSliceCentered,
 			HeroSliceSplit,
 			HeroSliceAbout,
 			HeroSliceCover,
+			HeroSliceApp,
 			HighlightsSlice,
 			HighlightsSliceDefaultPrimaryPointsItem,
 			HighlightsSliceDefaultPrimary,
