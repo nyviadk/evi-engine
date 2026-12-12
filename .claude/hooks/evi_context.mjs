@@ -8,8 +8,8 @@ import path from "node:path";
 
 // Claude Code viser kun et uddrag af tekst over 10.000 tegn.
 const LIMIT = 9500;
-// 100, ikke 120: med EviVideo nåede kataloget over LIMIT; navne og props er det vigtige.
-const SUMMARY_MAX = 100;
+// Sænkes, når kataloget når LIMIT (120 → 100 med EviVideo, → 90 med qrPlacement/justify); navne og props er det vigtige.
+const SUMMARY_MAX = 90;
 const PROPS_MAX = 9;
 
 const COMPONENT_GROUPS = [
