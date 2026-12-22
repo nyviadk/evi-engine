@@ -1,5 +1,6 @@
-import { headers } from "next/headers";
+import { draftMode, headers } from "next/headers";
 import { SliceZone } from "@prismicio/react";
+import { PrismicPreview } from "@prismicio/next";
 import { EviColorTryBar } from "@/src/components/demo/EviColorTryBar";
 import { DEFAULTS_COLORS } from "@/src/lib/theme/colors";
 import { get_evi_context } from "@/src/lib/prismic/context";
@@ -13,7 +14,7 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }): Promise<React.ReactElement> {
-  const [ctx, h] = await Promise.all([get_evi_context(), headers()]);
+  const [ctx, h, draft] = await Promise.all([get_evi_context(), headers(), draftMode()]);
 
   // x-evi-pathname set by middleware, encoded to survive HTTP ASCII rules.
   const raw_pathname = h.get("x-evi-pathname");
@@ -103,6 +104,10 @@ export default async function Layout({
       )}
 
       {ctx && <EviBeacon locale={ctx.lang} />}
+      {/* Prismics toolbar (live-redigering i Page Builder + preview-links). Kun i
+          draft mode, som /api/preview slår til: almindelige besøgende henter
+          intet script fra Prismic. */}
+      {ctx && draft.isEnabled && <PrismicPreview repositoryName={ctx.tenant.repo} />}
     </>
   );
 }
